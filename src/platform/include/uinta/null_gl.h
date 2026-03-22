@@ -295,6 +295,24 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void viewport(GLint /*x*/, GLint /*y*/, GLsizei /*width*/, GLsizei /*height*/) const noexcept override {}
 
+  void genFramebuffers(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
+
+  void deleteFramebuffers(GLsizei /*n*/, GLuint* /*ids*/) const noexcept override {}
+
+  void bindFramebuffer(GLenum /*target*/, GLuint /*framebuffer*/) const noexcept override {}
+
+  void framebufferTexture2D(GLenum /*target*/, GLenum /*attachment*/, GLenum /*textarget*/, GLuint /*texture*/,
+                            GLint /*level*/) const noexcept override {}
+
+  void framebufferRenderbuffer(GLenum /*target*/, GLenum /*attachment*/, GLenum /*renderbuffertarget*/,
+                               GLuint /*renderbuffer*/) const noexcept override {}
+
+  [[nodiscard]] GLenum checkFramebufferStatus(GLenum /*target*/) const noexcept override {
+    return GL_FRAMEBUFFER_COMPLETE;
+  }
+
+  void drawBuffers(GLsizei /*n*/, const GLenum* /*bufs*/) const noexcept override {}
+
  private:
   mutable std::atomic<GLuint> lastId_ = 0;
 

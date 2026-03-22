@@ -20,7 +20,8 @@ TEST_F(NullOpenGLApiTest, GeneratedIdsAreNonZeroAndUnique) {
     EXPECT_TRUE(ids.insert(id).second) << "Duplicate ID: " << id;
   };
 
-  for (auto gen : {&OpenGLApi::genBuffers, &OpenGLApi::genTextures, &OpenGLApi::genVertexArrays}) {
+  for (auto gen :
+       {&OpenGLApi::genBuffers, &OpenGLApi::genTextures, &OpenGLApi::genVertexArrays, &OpenGLApi::genFramebuffers}) {
     std::array<GLuint, Count> generated{};
     (gl->*gen)(Count, generated.data());
     for (auto id : generated) {
@@ -86,6 +87,7 @@ TEST_F(NullOpenGLApiTest, QueriesReturnUsableValues) {
   gl->getFloatv(GL_LINE_WIDTH, &number);
   EXPECT_EQ(0, number);
 
+  EXPECT_EQ(static_cast<GLenum>(GL_FRAMEBUFFER_COMPLETE), gl->checkFramebufferStatus(GL_FRAMEBUFFER));
   ASSERT_NE(nullptr, gl->errorString(GL_NO_ERROR));
   EXPECT_EQ('\0', *gl->errorString(GL_NO_ERROR));
 }

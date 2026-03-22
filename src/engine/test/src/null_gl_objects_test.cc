@@ -3,6 +3,7 @@
 #include <array>
 #include <glm/ext/matrix_float4x4.hpp>
 
+#include "uinta/fbo.h"
 #include "uinta/null_gl.h"
 #include "uinta/shader.h"
 #include "uinta/texture.h"
@@ -55,6 +56,16 @@ TEST_F(NullOpenGLObjectsTest, Texture) {
   TextureGuard guard(&texture);
   texture.resize(8, 8);
   EXPECT_EQ(8, texture.width());
+}
+
+TEST_F(NullOpenGLObjectsTest, Fbo) {
+  Texture texture(gl, GL_TEXTURE_2D, 4, 4, 3, GL_LINEAR, GL_REPEAT);
+  Fbo fbo(gl);
+  EXPECT_NE(0, fbo.id());
+  FboGuard guard(&fbo);
+  fbo.attachColorTexture(&texture);
+  fbo.setDrawBuffers();
+  EXPECT_TRUE(fbo.isComplete());
 }
 
 }  // namespace uinta
