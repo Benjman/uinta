@@ -7,6 +7,7 @@
 #include <string>
 
 #include "uinta/debug/ui/basic_shader_ui.h"
+#include "uinta/debug/ui/camera_ui.h"
 #include "uinta/debug/ui/engine_ui.h"
 #include "uinta/debug/ui/imgui_ui.h"
 #include "uinta/debug/ui/input_ui.h"
@@ -32,6 +33,7 @@ f32 UiThreeQuartersWidth = static_cast<f32>(UiWidth * 3.0 / 4.0);
 static EngineUiInfo engineUiInfo_;
 
 DebugSceneUi::DebugSceneUi(Scene* parent) noexcept : Scene(parent) {
+  camera_ = engine()->service<CameraManager>();
   gl_ = engine()->service<const OpenGLApi>();
   input_ = engine()->service<InputSystem>()->input();
   platform_ = engine()->service<Platform>();
@@ -113,6 +115,10 @@ void DebugSceneUi::renderDebug(time_t /*unused*/) noexcept {
 
   if (shader_ != nullptr) {
     RenderBasicShaderUi(shader_, gl_);
+  }
+
+  if (camera_ != nullptr) {
+    RenderCameraUi(camera_);
   }
 
   RenderEngineUi(engineUiInfo_);

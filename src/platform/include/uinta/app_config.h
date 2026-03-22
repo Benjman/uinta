@@ -17,7 +17,7 @@ class ArgsProcessor;
 class AppConfig {
  public:
   // Version of the engine's own settings, for config migration
-  static constexpr i32 CurrentSchemaVersion = 1;
+  static constexpr i32 CurrentSchemaVersion = 2;
 
   // Top-level key reserved for the program using the engine, such as "app.audio.volume". The engine never reads or
   // resets anything below it, so the program is responsible for versioning its contents. Everything outside it is reset

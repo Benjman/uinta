@@ -1,4 +1,49 @@
-schemaVersion: 1
+schemaVersion: 2
+camera:
+  angle:
+    value: 315
+    agility: 8.0
+  angleSpeedKeyboard: 90
+  angleSpeedMouse: 0.1
+  distance:
+    value: 13
+    agility: 8.0
+  distanceMax: 30
+  distanceMin: 3
+  flags: 15
+  panSpeedKeyboard: 1.5
+  panSpeedMouse: 1
+  pitch:
+    value: 22
+    agility: 8.0
+  pitchMax: 89
+  pitchMin: 2
+  pitchSpeedKeyboard: 90
+  pitchSpeedMouse: 0.1
+  target:
+    x: 0
+    y: 0
+    z: 0
+    agility: 8.0
+  verticalOffset: 0
+  zoomSpeedKeyboard: 1.85
+  zoomSpeedMouse: 0.025
+  mappings:
+    keyboard:
+      angleNegative: E
+      anglePositive: Q
+      backward: S
+      distanceNegative: C
+      distancePositive: V
+      forward: W
+      left: A
+      pitchNegative: F
+      pitchPositive: R
+      right: D
+    mouse:
+      angle: RIGHT
+      pitch: RIGHT
+      translation: MIDDLE
 engine:
   resPath: ${UINTA_ENGINE_RES}
 platform:

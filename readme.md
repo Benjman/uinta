@@ -18,6 +18,7 @@ Another C++ game engine.
 - OpenGL state guards: `CapabilityGuard`, `DepthTestGuard`, `CullFaceGuard`, `PolygonMode`
 - `Scene` system with layered scene management, lifecycle events, and debug UI
 - `Input` system with key/mouse/scroll handling, event subscriptions, and input tokens
+- `Camera` system with configurable camera, serialization, event handling, and debug UI
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
@@ -80,8 +81,9 @@ Rules for headless programs:
 - **Don't add debug UI scenes.** They call ImGui's GLFW and OpenGL backends directly, bypassing `OpenGLApi`.
 - **Simulate in tick hooks.** `preRender`, `render`, `renderUi`, `renderDebug`, and `postRender` never run.
 - **Don't use the window.** `Platform::window()` is null.
-- **Don't flush the shared config.** By default, every program uses the same `uinta/config.yml`. Give the server its own
-  file with `--opt=<path>` (it must already exist), or skip `appConfig.flush()`.
+- **Don't flush the shared config.** By default, every program uses the same `uinta/config.yml`, and `CameraManager`
+  writes its settings to it on destruction. Give the server its own file by passing a path to `AppConfigYamlImpl`,
+  or skip `appConfig.flush()`.
 - **Shader files must exist.** `NullOpenGLApi` skips compilation, but a missing shader file is still fatal.
 
 GLFW and OpenGL are still link dependencies, so their shared libraries must be installed on the server.

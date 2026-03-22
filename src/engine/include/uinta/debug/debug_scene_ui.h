@@ -8,6 +8,7 @@
 namespace uinta {
 
 class BasicShaderManager;
+class CameraManager;
 class Engine;
 class Input;
 struct OpenGLApi;
@@ -76,6 +77,7 @@ class DebugSceneUi : public Scene {
 
   Platform* platform_;
   const OpenGLApi* gl_;
+  CameraManager* camera_ = nullptr;
   BasicShaderManager* shader_;
   Input* input_ = nullptr;
 };

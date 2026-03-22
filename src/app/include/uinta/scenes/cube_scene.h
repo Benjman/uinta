@@ -5,11 +5,13 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cmath>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/trigonometric.hpp>
 #include <vector>
 
+#include "uinta/camera/camera_manager.h"
 #include "uinta/color.h"
 #include "uinta/engine/engine.h"
 #include "uinta/gl.h"
@@ -35,7 +37,9 @@ class CubeScene : public Scene {
         vao_(gl_),
         vbo_(gl_),
         bsm_(engine()->service<BasicShaderManager>()),
+        camera_(engine()->service<CameraManager>()),
         viewport_(engine()->service<ViewportManager>()) {
+    assert(camera_ && "CameraManager cannot be null!");
     auto mesh = createPieces();
 
     VboGuard vbg(&vbo_);
@@ -158,7 +162,7 @@ class CubeScene : public Scene {
   // How far back the camera must be for the whole puzzle to fit the narrower side of the viewport.
   [[nodiscard]] f32 viewDistance() const noexcept {
     constexpr f32 radius = 3.1f * PieceSize;  // Bounding sphere, with room for the layers to spread
-    const f32 halfHeight = 1 / bsm_->projection()[1][1];  // At a distance of 1
+    const f32 halfHeight = std::tan(glm::radians(camera_->camera()->projection().fov) / 2);
     const f32 halfAngle = std::atan(halfHeight * std::min(viewport_->aspect(), 1.0f));
     return radius / std::sin(halfAngle);
   }
@@ -199,6 +203,7 @@ class CubeScene : public Scene {
   Vao vao_;
   Vbo vbo_;
   BasicShaderManager* bsm_;
+  const CameraManager* camera_;
   const ViewportManager* viewport_;
   std::vector<Piece> pieces_;
   absl::BitGen random_;
