@@ -19,6 +19,7 @@ Another C++ game engine.
 - `Scene` system with layered scene management, lifecycle events, and debug UI
 - `Input` system with key/mouse/scroll handling, event subscriptions, and input tokens
 - `Camera` system with configurable camera, serialization, event handling, and debug UI
+- Text rendering that stays sharp at any size, in the UI or in the world (`Font`, `LayoutText`, `TextRenderer`)
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
