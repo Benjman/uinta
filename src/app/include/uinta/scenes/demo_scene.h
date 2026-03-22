@@ -5,6 +5,7 @@
 
 #include "uinta/camera/camera_manager.h"
 #include "uinta/debug/debug_scene.h"
+#include "uinta/engine/cursor_manager.h"
 #include "uinta/engine/engine.h"
 #include "uinta/gl.h"
 #include "uinta/math/direction.h"
@@ -17,7 +18,7 @@ namespace uinta {
 
 class DemoScene : public Scene {
  public:
-  explicit DemoScene(Engine* engine) noexcept : Scene(engine), camera_(engine), basicShader_(engine) {
+  explicit DemoScene(Engine* engine) noexcept : Scene(engine), camera_(engine), cursor_(engine), basicShader_(engine) {
     auto clearColor = glm::vec3(0.62, 0.67, 0.75);
     engine->service<const OpenGLApi>()->clearColor(clearColor.r, clearColor.g, clearColor.b, 1.0);
 
@@ -28,6 +29,7 @@ class DemoScene : public Scene {
 
   void preRender(time_t delta) noexcept override {
     camera_.update(delta);
+    cursor_.update(delta);
     basicShader_.update(delta);
   }
 
@@ -40,6 +42,7 @@ class DemoScene : public Scene {
 
  private:
   CameraManager camera_;
+  CursorManager cursor_;
   BasicShaderManager basicShader_;
 
   DebugScene* debugScene_ = nullptr;
