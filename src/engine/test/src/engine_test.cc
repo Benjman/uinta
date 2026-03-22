@@ -93,6 +93,25 @@ TEST_F(EngineTest, ConstructorOnViewportSizeChangeListening) {
   ASSERT_TRUE(eventCalled);
 }
 
+TEST_F(EngineTest, SystemsOutliveScenes) {
+  class ProbeScene : public Scene {
+   public:
+    ProbeScene(Engine* engine, bool* inputAlive) noexcept : Scene(engine), inputAlive_(inputAlive) {}
+    ~ProbeScene() noexcept override { *inputAlive_ = engine()->service<InputSystem>() != nullptr; }
+
+   private:
+    bool* inputAlive_;
+  };
+
+  MockPlatform platform;
+  bool inputAlive = false;
+  {
+    auto engine = makeEngine(&platform);
+    engine.addScene<ProbeScene>(&inputAlive);
+  }
+  ASSERT_TRUE(inputAlive);
+}
+
 TEST_F(EngineTest, StopOnStateClosing) {
   MockPlatform platform;
   auto engine = makeEngine(&platform);

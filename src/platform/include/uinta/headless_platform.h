@@ -37,6 +37,8 @@ class HeadlessPlatform final : public Platform {
     *h = 0;
   }
 
+  Status registerInputHandlers(Input* /*unused*/) const noexcept override { return OkStatus(); }
+
   Status swapBuffers() const noexcept override { return OkStatus(); }
 
   void makeFullscreen(bool /*unused*/, Window* /*unused*/, const Monitor* /*unused*/ = nullptr) noexcept override {}

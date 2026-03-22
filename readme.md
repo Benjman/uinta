@@ -17,7 +17,7 @@ Another C++ game engine.
 - `Mesh` class with vertex/element storage, primitive generation (Cube, Plane), and transform utilities
 - OpenGL state guards: `CapabilityGuard`, `DepthTestGuard`, `CullFaceGuard`, `PolygonMode`
 - `Scene` system with layered scene management, lifecycle events, and debug UI
-- `LocalizationSystem` service with per-locale YAML text, named placeholders checked at compile time (`Message`), and extra text from games and plugins (`addSource()`)
+- `Input` system with key/mouse/scroll handling, event subscriptions, and input tokens
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)

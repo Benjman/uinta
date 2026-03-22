@@ -52,6 +52,7 @@ TEST(HeadlessPlatformTest, HasNothingToDrawTo) {
   EXPECT_EQ(0, w);
   EXPECT_EQ(0, h);
 
+  EXPECT_TRUE(platform.registerInputHandlers(nullptr).ok());
   EXPECT_TRUE(platform.swapBuffers().ok());
   platform.makeFullscreen(true, nullptr);
 }

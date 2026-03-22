@@ -6,6 +6,8 @@ list(APPEND PLATFORM_TEST_SRCS
   src/file_test.cc
   src/gl_test.cc
   src/headless_platform_test.cc
+  src/input_test.cc
+  src/input_token_test.cc
   src/monitor_test.cc
   src/null_gl_test.cc
   src/platform_test.cc
