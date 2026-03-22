@@ -26,6 +26,22 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void bindVertexArray(GLuint /*array*/) const noexcept override {}
 
+  void blendColor(GLfloat /*red*/, GLfloat /*green*/, GLfloat /*blue*/, GLfloat /*alpha*/) const noexcept override {}
+
+  void blendEquation(GLenum /*mode*/) const noexcept override {}
+
+  void blendEquationi(GLuint /*buf*/, GLenum /*mode*/) const noexcept override {}
+
+  void blendFunc(GLenum /*sfactor*/, GLenum /*dfactor*/) const noexcept override {}
+
+  void blendFuncSeparate(GLenum /*srcRGB*/, GLenum /*dstRGB*/, GLenum /*srcAlpha*/,
+                         GLenum /*dstAlpha*/) const noexcept override {}
+
+  void blendFuncSeparatei(GLuint /*buf*/, GLenum /*srcRGB*/, GLenum /*dstRGB*/, GLenum /*srcAlpha*/,
+                          GLenum /*dstAlpha*/) const noexcept override {}
+
+  void blendFunci(GLuint /*buf*/, GLenum /*sfactor*/, GLenum /*dfactor*/) const noexcept override {}
+
   void bufferData(GLenum /*target*/, GLsizeiptr /*size*/, const void* /*data*/,
                   GLenum /*usage*/) const noexcept override {}
 
