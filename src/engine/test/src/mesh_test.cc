@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <glm/ext/matrix_transform.hpp>
@@ -468,6 +469,33 @@ TEST_F(CubeTest, MultipleIdxOffsetCalls) {
     }
   }
   ASSERT_TRUE(hasHigherIndices);
+}
+
+// Environment tests
+struct EnvironmentTest : public testing::Test {};
+
+TEST_F(EnvironmentTest, TreesAreRandomButWellFormed) {
+  const glm::vec3 base(3, 1, -2);
+  idx_t offset = 0;
+  for (int i = 0; i < 50; ++i) {
+    const auto firstIndex = offset;
+    const auto tree = Mesh::Environment::Tree(&offset, glm::translate(glm::mat4(1), base));
+
+    ASSERT_FALSE(tree.verticesc().empty());
+    ASSERT_EQ(0u, tree.elementsc().size() % 3);
+    ASSERT_EQ(firstIndex + tree.verticesc().size(), offset);
+    for (const auto index : tree.elementsc()) {
+      ASSERT_GE(index, firstIndex);
+      ASSERT_LT(index, offset);
+    }
+
+    float lowest = tree.verticesc().front().position.y;
+    for (const auto& vertex : tree.verticesc()) {
+      ASSERT_NEAR(1.0f, glm::length(vertex.normal), kEpsilon);
+      lowest = std::min(lowest, vertex.position.y);
+    }
+    ASSERT_NEAR(base.y, lowest, kEpsilon);
+  }
 }
 
 }  // namespace

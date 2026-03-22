@@ -10,7 +10,7 @@
 #include "uinta/gl.h"
 #include "uinta/math/direction.h"
 #include "uinta/scene/scene.h"
-#include "uinta/scenes/fbx_viewer_scene.h"
+#include "uinta/scenes/trees_scene.h"
 #include "uinta/shaders/basic_shader.h"
 
 namespace uinta {
@@ -22,7 +22,7 @@ class DemoScene : public Scene {
     engine->service<const OpenGLApi>()->clearColor(clearColor.r, clearColor.g, clearColor.b, 1.0);
 
     debugScene_ = addScene<DebugScene>();
-    fbxViewerScene_ = addScene<FbxViewerScene>();
+    treeScene_ = addScene<TreeScene>();
   }
 
   void preRender(time_t delta) noexcept override {
@@ -44,7 +44,7 @@ class DemoScene : public Scene {
   BasicShaderManager basicShader_;
 
   DebugScene* debugScene_ = nullptr;
-  FbxViewerScene* fbxViewerScene_ = nullptr;
+  TreeScene* treeScene_ = nullptr;
 
   time_t runtime_ = 0.0;
 };
