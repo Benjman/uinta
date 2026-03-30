@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 project(
   uinta
-  VERSION 0.0.26
+  VERSION 0.0.27
   LANGUAGES CXX C)
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -97,6 +97,7 @@ endif()
 add_subdirectory(src/platform)
 add_subdirectory(src/engine)
 add_subdirectory(src/app)
+add_subdirectory(src/headless)
 
 set(UINTA_INSTALL_RES_DIR
   "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/uinta")

@@ -7,6 +7,7 @@
 #include "uinta/engine/engine.h"
 #include "uinta/mock/mock_app_config.h"
 #include "uinta/mock/mock_gl.h"
+#include "uinta/viewport/viewport_manager.h"
 
 namespace uinta {
 
@@ -15,6 +16,7 @@ class UintaTestF : public ::testing::Test {
   MockOpenGLApi gl;
   ArgsProcessor args_ = ArgsProcessor(0, nullptr);
   MockAppConfig appConfig_;
+  ViewportManager viewport_;
 
   EngineDependencies engineDependencies(Platform* platform) noexcept {
     return {
@@ -22,6 +24,7 @@ class UintaTestF : public ::testing::Test {
         .gl = &gl,
         .appConfig = &appConfig_,
         .args = &args_,
+        .viewport = &viewport_,
     };
   }
 

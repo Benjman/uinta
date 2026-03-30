@@ -13,6 +13,7 @@
 #include "uinta/args.h"
 #include "uinta/gl.h"
 #include "uinta/localization/localization_system.h"
+#include "uinta/viewport/viewport_manager.h"
 
 namespace uinta {
 
@@ -59,6 +60,8 @@ Engine::Engine(const EngineDependencies& deps) noexcept : localization_(this, re
   registerService<const OpenGLApi>(deps.gl);
   assert(deps.platform && "Engine::Engine(): Platform cannot be null!");
   registerService<Platform>(deps.platform);
+  assert(deps.viewport && "Engine::Engine(): ViewportManager cannot be null!");
+  registerService<ViewportManager>(deps.viewport);
 
   auto* platform = service<Platform>();
   platform->engine(this);
@@ -98,6 +101,13 @@ Engine::Engine(const EngineDependencies& deps) noexcept : localization_(this, re
   });
 
   state_.frameInterval(frameInterval(platform->primaryMonitor().value_or(nullptr)));
+
+  // Resizes are only reported as they happen, so start from the window's current size.
+  if (const auto* window = platform->window(); window != nullptr) {
+    deps.viewport->size(window->width(), window->height());
+  }
+  dispatchers_.addListener<EngineEvent::ViewportSizeChange>(
+      [viewport = deps.viewport](const auto& event) { viewport->size(event.width, event.height); });
 
   platform->addListener<PlatformEvent::OnMonitorChange>(
       [this](const auto& event) { state_.frameInterval(frameInterval(event.monitor)); });

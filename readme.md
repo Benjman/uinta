@@ -46,6 +46,54 @@ const bool hasBot = args.get(Bot).value_or(false);
 Values are given as `--name=value`, and a `bool` can be just `--name`. `--help` lists every argument. Unknown, repeated, and
 invalid arguments are errors that exit the program.
 
+## Headless mode
+
+A headless program is a desktop `main()` with the platform and OpenGL API swapped:
+
+```cpp
+uinta::HeadlessPlatform platform;
+uinta::ViewportManager viewport;
+uinta::Engine engine({
+    .platform = &platform,
+    .gl = uinta::NullOpenGLApi::Instance(),
+    .appConfig = &appConfig,
+    .args = &args,
+    .viewport = &viewport,
+});
+engine.state().tickInterval(1.0 / 20);
+engine.addScene<ServerScene>();
+engine.run();
+```
+
+`src/headless` is a complete example, including `SIGINT` and `SIGTERM` handling. It runs until it gets one of them:
+
+```sh
+./build/src/headless/headless
+```
+
+Always set `tickInterval`. Without it, ticks run back to back and use a full CPU core.
+
+Rules for headless programs:
+
+- **Pass the engine's OpenGL API to every GL object.** Get it with `engine()->service<const OpenGLApi>()`.
+- **Don't add debug UI scenes.** They call ImGui's GLFW and OpenGL backends directly, bypassing `OpenGLApi`.
+- **Simulate in tick hooks.** `preRender`, `render`, `renderUi`, `renderDebug`, and `postRender` never run.
+- **Don't use the window.** `Platform::window()` is null.
+- **Don't flush the shared config.** By default, every program uses the same `uinta/config.yml`. Give the server its own
+  file with `--opt=<path>` (it must already exist), or skip `appConfig.flush()`.
+- **Shader files must exist.** `NullOpenGLApi` skips compilation, but a missing shader file is still fatal.
+
+GLFW and OpenGL are still link dependencies, so their shared libraries must be installed on the server.
+
+### Fixed timestep
+
+`tickInterval` also works in desktop programs. Every tick hook then receives exactly that interval, and
+`EngineState::tickAlpha()` tells render hooks how far the frame is between two ticks. After a stall, the engine catches
+up on at most `maxFrameTime` seconds (0.25 by default, and never less than two ticks) and logs a warning about the rest.
+
+Input is polled once per frame, but a frame can contain zero ticks or several. A key press can therefore be missed or
+seen twice if it's read in `tick()`. Read input in `preRender()` and queue it for the next tick.
+
 ## Building
 
 > **Note:** This has only been tested on Arch Linux with the Wayland compositer. No guarantees for anything.
