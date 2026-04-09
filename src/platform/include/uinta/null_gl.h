@@ -20,6 +20,8 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void bindBuffer(GLenum /*target*/, GLuint /*buffer*/) const noexcept override {}
 
+  void bindVertexArray(GLuint /*array*/) const noexcept override {}
+
   void bufferData(GLenum /*target*/, GLsizeiptr /*size*/, const void* /*data*/,
                   GLenum /*usage*/) const noexcept override {}
 
@@ -48,6 +50,8 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void deleteShader(GLuint /*unused*/) const noexcept override {}
 
+  void deleteVertexArrays(GLsizei /*unused*/, GLuint* /*unused*/) const noexcept override {}
+
   void disable(GLenum /*cap*/) const noexcept override {}
 
   void disablei(GLenum /*cap*/, GLuint /*index*/) const noexcept override {}
@@ -65,6 +69,10 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void enable(GLenum /*cap*/) const noexcept override {}
 
+  void enableVertexAttribArray(GLuint /*index*/) const noexcept override {}
+
+  void enableVertexArrayAttrib(GLuint /*vaobj*/, GLuint /*index*/) const noexcept override {}
+
   void enablei(GLenum /*cap*/, GLuint /*index*/) const noexcept override {}
 
   [[nodiscard]] const GLubyte* errorString(GLenum /*error*/) const noexcept override {
@@ -72,6 +80,8 @@ struct NullOpenGLApi final : OpenGLApi {
   }
 
   void genBuffers(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
+
+  void genVertexArrays(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
 
   void getBooleanv(GLenum /*pname*/, GLboolean* data) const noexcept override { *data = 0; }
 
@@ -136,6 +146,15 @@ struct NullOpenGLApi final : OpenGLApi {
                     const GLint* /*length*/) const noexcept override {}
 
   void useProgram(GLuint /*program*/) const noexcept override {}
+
+  void vertexAttribPointer(GLuint /*index*/, GLint /*size*/, GLenum /*type*/, GLboolean /*normalized*/,
+                           GLsizei /*stride*/, const void* /*pointer*/) const noexcept override {}
+
+  void vertexAttribIPointer(GLuint /*index*/, GLint /*size*/, GLenum /*type*/, GLsizei /*stride*/,
+                            const void* /*pointer*/) const noexcept override {}
+
+  void vertexAttribLPointer(GLuint /*index*/, GLint /*size*/, GLenum /*type*/, GLsizei /*stride*/,
+                            const void* /*pointer*/) const noexcept override {}
 
   void viewport(GLint /*x*/, GLint /*y*/, GLsizei /*width*/, GLsizei /*height*/) const noexcept override {}
 

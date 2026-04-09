@@ -20,7 +20,7 @@ TEST_F(NullOpenGLApiTest, GeneratedIdsAreNonZeroAndUnique) {
     EXPECT_TRUE(ids.insert(id).second) << "Duplicate ID: " << id;
   };
 
-  for (auto gen : {&OpenGLApi::genBuffers}) {
+  for (auto gen : {&OpenGLApi::genBuffers, &OpenGLApi::genVertexArrays}) {
     std::array<GLuint, Count> generated{};
     (gl->*gen)(Count, generated.data());
     for (auto id : generated) {

@@ -4,7 +4,7 @@
 
 #include "uinta/null_gl.h"
 #include "uinta/shader.h"
-#include "uinta/types.h"
+#include "uinta/vao.h"
 #include "uinta/vbo.h"
 
 namespace uinta {
@@ -28,6 +28,18 @@ TEST_F(NullOpenGLObjectsTest, Vbo) {
   constexpr std::array<f32, 8> data{};
   vbo.bufferData(data.data(), sizeof(data), GL_STATIC_DRAW);
   EXPECT_EQ(static_cast<GLsizeiptr>(sizeof(data)), vbo.size());
+}
+
+TEST_F(NullOpenGLObjectsTest, Vao) {
+  Vao vao(gl);
+  EXPECT_NE(0, vao.id());
+  VaoGuard guard(&vao);
+  vao.linkAttribute(
+      {.index = 0, .size = 3, .type = GL_FLOAT, .normalized = GL_FALSE, .stride = 3 * sizeof(f32), .offset = 0});
+  std::array<u32, 3> elements = {0, 1, 2};
+  vao.ebo(elements);
+  ASSERT_NE(nullptr, vao.ebo());
+  EXPECT_NE(0, vao.ebo()->id());
 }
 
 }  // namespace uinta
