@@ -20,10 +20,23 @@ TEST_F(NullOpenGLApiTest, GeneratedIdsAreNonZeroAndUnique) {
     EXPECT_TRUE(ids.insert(id).second) << "Duplicate ID: " << id;
   };
 
+  for (auto gen : {&OpenGLApi::genBuffers}) {
+    std::array<GLuint, Count> generated{};
+    (gl->*gen)(Count, generated.data());
+    for (auto id : generated) {
+      add(id);
+    }
+  }
   for (GLsizei i = 0; i < Count; i++) {
     add(gl->createProgram());
     add(gl->createShader(GL_VERTEX_SHADER));
   }
+}
+
+TEST_F(NullOpenGLApiTest, GenWithZeroCountWritesNothing) {
+  GLuint id = 42;
+  gl->genBuffers(0, &id);
+  EXPECT_EQ(42, id);
 }
 
 TEST_F(NullOpenGLApiTest, ShadersCompileAndLink) {

@@ -18,15 +18,31 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void attachShader(GLuint /*program*/, GLuint /*shader*/) const noexcept override {}
 
+  void bindBuffer(GLenum /*target*/, GLuint /*buffer*/) const noexcept override {}
+
+  void bufferData(GLenum /*target*/, GLsizeiptr /*size*/, const void* /*data*/,
+                  GLenum /*usage*/) const noexcept override {}
+
+  void bufferSubData(GLenum /*target*/, GLintptr /*offset*/, GLsizeiptr /*size*/,
+                     const void* /*data*/) const noexcept override {}
+
   void clear(GLbitfield /*unused*/) const noexcept override {}
 
   void clearColor(GLfloat /*r*/, GLfloat /*g*/, GLfloat /*b*/, GLfloat /*a*/) const noexcept override {}
 
   void compileShader(GLuint /*shader*/) const noexcept override {}
 
+  void copyBufferSubData(GLenum /*readTarget*/, GLenum /*writeTarget*/, GLintptr /*readOffset*/,
+                         GLintptr /*writeOffset*/, GLsizeiptr /*size*/) const noexcept override {}
+
+  void copyNamedBufferSubData(GLuint /*readBuffer*/, GLuint /*writeBuffer*/, GLintptr /*readOffset*/,
+                              GLintptr /*writeOffset*/, GLsizeiptr /*size*/) const noexcept override {}
+
   [[nodiscard]] GLuint createProgram() const noexcept override { return nextId(); }
 
   [[nodiscard]] GLuint createShader(GLuint /*shaderType*/) const noexcept override { return nextId(); }
+
+  void deleteBuffers(GLsizei /*n*/, GLuint* /*buffers*/) const noexcept override {}
 
   void deleteProgram(GLuint /*program*/) const noexcept override {}
 
@@ -54,6 +70,8 @@ struct NullOpenGLApi final : OpenGLApi {
   [[nodiscard]] const GLubyte* errorString(GLenum /*error*/) const noexcept override {
     return reinterpret_cast<const GLubyte*>("");
   }
+
+  void genBuffers(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
 
   void getBooleanv(GLenum /*pname*/, GLboolean* data) const noexcept override { *data = 0; }
 
@@ -109,6 +127,9 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void linkProgram(GLuint /*program*/) const noexcept override {}
 
+  void namedBufferSubData(GLuint /*buffer*/, GLintptr /*offset*/, GLsizeiptr /*size*/,
+                          const void* /*data*/) const noexcept override {}
+
   void pointSize(GLfloat /*size*/) const noexcept override {}
 
   void shaderSource(GLuint /*shader*/, GLsizei /*count*/, const GLchar** /*source*/,
@@ -124,6 +145,10 @@ struct NullOpenGLApi final : OpenGLApi {
   NullOpenGLApi() noexcept = default;
 
   [[nodiscard]] GLuint nextId() const noexcept { return ++lastId_; }
+
+  void genIds(GLsizei n, GLuint* ids) const noexcept {
+    std::generate_n(ids, n, [this] { return nextId(); });
+  }
 
   static void emptyLog(GLsizei maxLength, GLsizei* length, GLchar* infoLog) noexcept {
     if (length != nullptr) {
