@@ -5,6 +5,7 @@
 
 #include "uinta/null_gl.h"
 #include "uinta/shader.h"
+#include "uinta/texture.h"
 #include "uinta/uniform.h"
 #include "uinta/vao.h"
 #include "uinta/vbo.h"
@@ -45,6 +46,15 @@ TEST_F(NullOpenGLObjectsTest, Vao) {
   vao.ebo(elements);
   ASSERT_NE(nullptr, vao.ebo());
   EXPECT_NE(0, vao.ebo()->id());
+}
+
+TEST_F(NullOpenGLObjectsTest, Texture) {
+  Texture texture(gl, GL_TEXTURE_2D, 4, 4, 3, GL_LINEAR, GL_REPEAT);
+  EXPECT_NE(0, texture.id());
+  ActiveTextureGuard activeGuard(gl, GL_TEXTURE1);
+  TextureGuard guard(&texture);
+  texture.resize(8, 8);
+  EXPECT_EQ(8, texture.width());
 }
 
 }  // namespace uinta

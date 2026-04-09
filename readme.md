@@ -12,7 +12,7 @@ Another C++ game engine.
 - Typed command-line arguments that programs can extend with their own (`ArgsProcessor`)
 - File I/O utilities with search path resolution and RAII reader (`File`)
 - OpenGL API abstraction with mock support for testing
-- OpenGL rendering primitives: `Shader`, `Vbo`, `Vao`, and `Uniform` classes
+- OpenGL rendering primitives: `Shader`, `Vbo`, `Vao`, `Uniform`, and `Texture` classes
 - `Scene` system with layered scene management, lifecycle events, and debug UI
 - `LocalizationSystem` service with per-locale YAML text, named placeholders checked at compile time (`Message`), and extra text from games and plugins (`addSource()`)
 - Code style enforcement (Google C++ style via clang-format, cpplint)

@@ -16,9 +16,13 @@ struct NullOpenGLApi final : OpenGLApi {
     return &instance;
   }
 
+  void activeTexture(GLenum /*unused*/) const noexcept override {}
+
   void attachShader(GLuint /*program*/, GLuint /*shader*/) const noexcept override {}
 
   void bindBuffer(GLenum /*target*/, GLuint /*buffer*/) const noexcept override {}
+
+  void bindTexture(GLenum /*target*/, GLuint /*texture*/) const noexcept override {}
 
   void bindVertexArray(GLuint /*array*/) const noexcept override {}
 
@@ -49,6 +53,8 @@ struct NullOpenGLApi final : OpenGLApi {
   void deleteProgram(GLuint /*program*/) const noexcept override {}
 
   void deleteShader(GLuint /*unused*/) const noexcept override {}
+
+  void deleteTextures(GLsizei /*n*/, const GLuint* /*textures*/) const noexcept override {}
 
   void deleteVertexArrays(GLsizei /*unused*/, GLuint* /*unused*/) const noexcept override {}
 
@@ -81,7 +87,11 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void genBuffers(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
 
+  void genTextures(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
+
   void genVertexArrays(GLsizei n, GLuint* ids) const noexcept override { genIds(n, ids); }
+
+  void generateMipmap(GLenum /*target*/) const noexcept override {}
 
   void getBooleanv(GLenum /*pname*/, GLboolean* data) const noexcept override { *data = 0; }
 
@@ -144,6 +154,36 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void shaderSource(GLuint /*shader*/, GLsizei /*count*/, const GLchar** /*source*/,
                     const GLint* /*length*/) const noexcept override {}
+
+  void texImage2D(GLenum /*target*/, GLint /*level*/, GLint /*internalformat*/, GLsizei /*width*/, GLsizei /*height*/,
+                  GLint /*border*/, GLenum /*format*/, GLenum /*type*/, const void* /*data*/) const noexcept override {}
+
+  void texParameterIiv(GLenum /*target*/, GLenum /*pname*/, const GLint* /*params*/) const noexcept override {}
+
+  void texParameterIuiv(GLenum /*target*/, GLenum /*pname*/, const GLuint* /*params*/) const noexcept override {}
+
+  void texParameterf(GLenum /*target*/, GLenum /*pname*/, GLfloat /*param*/) const noexcept override {}
+
+  void texParameterfv(GLenum /*target*/, GLenum /*pname*/, const GLfloat* /*params*/) const noexcept override {}
+
+  void texParameteri(GLenum /*target*/, GLenum /*pname*/, GLint /*param*/) const noexcept override {}
+
+  void texParameteriv(GLenum /*target*/, GLenum /*pname*/, const GLint* /*params*/) const noexcept override {}
+
+  void textureParameterIiv(GLuint /*texture*/, GLenum /*pname*/, const GLint* /*params*/) const noexcept override {}
+
+  void textureParameterIuiv(GLuint /*texture*/, GLenum /*pname*/, const GLuint* /*params*/) const noexcept override {}
+
+  void textureParameterf(GLuint /*texture*/, GLenum /*pname*/, GLfloat /*param*/) const noexcept override {}
+
+  void textureParameterfv(GLuint /*texture*/, GLenum /*pname*/, const GLfloat* /*params*/) const noexcept override {}
+
+  void textureParameteri(GLuint /*texture*/, GLenum /*pname*/, GLint /*param*/) const noexcept override {}
+
+  void textureParameteriv(GLuint /*texture*/, GLenum /*pname*/, const GLint* /*params*/) const noexcept override {}
+
+  void texStorage2D(GLenum /*target*/, GLsizei /*levels*/, GLenum /*internalformat*/, GLsizei /*width*/,
+                    GLsizei /*height*/) const noexcept override {}
 
   void uniform1f(GLint /*location*/, GLfloat /*v0*/) const noexcept override {}
 
