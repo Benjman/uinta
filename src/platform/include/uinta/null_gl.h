@@ -154,6 +154,8 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void pointSize(GLfloat /*size*/) const noexcept override {}
 
+  void polygonMode(GLenum /*face*/, GLenum /*mode*/) const noexcept override {}
+
   void shaderSource(GLuint /*shader*/, GLsizei /*count*/, const GLchar** /*source*/,
                     const GLint* /*length*/) const noexcept override {}
 
