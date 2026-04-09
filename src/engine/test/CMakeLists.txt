@@ -3,6 +3,7 @@ list(APPEND ENGINE_TEST_SRCS src/engine_test.cc)
 list(APPEND ENGINE_TEST_SRCS src/null_gl_objects_test.cc)
 list(APPEND ENGINE_TEST_SRCS src/service_registry_test.cc)
 list(APPEND ENGINE_TEST_SRCS src/shader_test.cc)
+list(APPEND ENGINE_TEST_SRCS src/uniform_test.cc)
 list(APPEND ENGINE_TEST_SRCS src/vao_test.cc)
 list(APPEND ENGINE_TEST_SRCS src/vbo_test.cc)
 

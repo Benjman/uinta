@@ -1,9 +1,11 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <glm/ext/matrix_float4x4.hpp>
 
 #include "uinta/null_gl.h"
 #include "uinta/shader.h"
+#include "uinta/uniform.h"
 #include "uinta/vao.h"
 #include "uinta/vbo.h"
 
@@ -19,6 +21,9 @@ TEST_F(NullOpenGLObjectsTest, ShaderFromSources) {
   auto shader = Shader::FromSources({{GL_VERTEX_SHADER, "void main() {}"}, {GL_FRAGMENT_SHADER, "void main() {}"}}, gl);
   EXPECT_NE(0, shader.id());
   ShaderGuard guard(&shader);
+  UniformMatrix4fv uniform("uniform", &shader);
+  uniform = glm::mat4(2);
+  EXPECT_EQ(glm::mat4(2), uniform.value());
 }
 
 TEST_F(NullOpenGLObjectsTest, Vbo) {

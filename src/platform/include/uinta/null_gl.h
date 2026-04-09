@@ -145,6 +145,83 @@ struct NullOpenGLApi final : OpenGLApi {
   void shaderSource(GLuint /*shader*/, GLsizei /*count*/, const GLchar** /*source*/,
                     const GLint* /*length*/) const noexcept override {}
 
+  void uniform1f(GLint /*location*/, GLfloat /*v0*/) const noexcept override {}
+
+  void uniform2f(GLint /*location*/, GLfloat /*v0*/, GLfloat /*v1*/) const noexcept override {}
+
+  void uniform3f(GLint /*location*/, GLfloat /*v0*/, GLfloat /*v1*/, GLfloat /*v2*/) const noexcept override {}
+
+  void uniform4f(GLint /*location*/, GLfloat /*v0*/, GLfloat /*v1*/, GLfloat /*v2*/,
+                 GLfloat /*v3*/) const noexcept override {}
+
+  void uniform1i(GLint /*location*/, GLint /*v0*/) const noexcept override {}
+
+  void uniform2i(GLint /*location*/, GLint /*v0*/, GLint /*v1*/) const noexcept override {}
+
+  void uniform3i(GLint /*location*/, GLint /*v0*/, GLint /*v1*/, GLint /*v2*/) const noexcept override {}
+
+  void uniform4i(GLint /*location*/, GLint /*v0*/, GLint /*v1*/, GLint /*v2*/, GLint /*v3*/) const noexcept override {}
+
+  void uniform1ui(GLint /*location*/, GLuint /*v0*/) const noexcept override {}
+
+  void uniform2ui(GLint /*location*/, GLuint /*v0*/, GLuint /*v1*/) const noexcept override {}
+
+  void uniform3ui(GLint /*location*/, GLuint /*v0*/, GLuint /*v1*/, GLuint /*v2*/) const noexcept override {}
+
+  void uniform4ui(GLint /*location*/, GLuint /*v0*/, GLuint /*v1*/, GLuint /*v2*/,
+                  GLuint /*v3*/) const noexcept override {}
+
+  void uniform1fv(GLint /*location*/, GLsizei /*count*/, const GLfloat* /*value*/) const noexcept override {}
+
+  void uniform2fv(GLint /*location*/, GLsizei /*count*/, const GLfloat* /*value*/) const noexcept override {}
+
+  void uniform3fv(GLint /*location*/, GLsizei /*count*/, const GLfloat* /*value*/) const noexcept override {}
+
+  void uniform4fv(GLint /*location*/, GLsizei /*count*/, const GLfloat* /*value*/) const noexcept override {}
+
+  void uniform1iv(GLint /*location*/, GLsizei /*count*/, const GLint* /*value*/) const noexcept override {}
+
+  void uniform2iv(GLint /*location*/, GLsizei /*count*/, const GLint* /*value*/) const noexcept override {}
+
+  void uniform3iv(GLint /*location*/, GLsizei /*count*/, const GLint* /*value*/) const noexcept override {}
+
+  void uniform4iv(GLint /*location*/, GLsizei /*count*/, const GLint* /*value*/) const noexcept override {}
+
+  void uniform1uiv(GLint /*location*/, GLsizei /*count*/, const GLuint* /*value*/) const noexcept override {}
+
+  void uniform2uiv(GLint /*location*/, GLsizei /*count*/, const GLuint* /*value*/) const noexcept override {}
+
+  void uniform3uiv(GLint /*location*/, GLsizei /*count*/, const GLuint* /*value*/) const noexcept override {}
+
+  void uniform4uiv(GLint /*location*/, GLsizei /*count*/, const GLuint* /*value*/) const noexcept override {}
+
+  void uniformMatrix2fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                        const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix3fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                        const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix4fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                        const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix2x3fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix3x2fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix2x4fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix4x2fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix3x4fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
+  void uniformMatrix4x3fv(GLint /*location*/, GLsizei /*count*/, GLboolean /*transpose*/,
+                          const GLfloat* /*value*/) const noexcept override {}
+
   void useProgram(GLuint /*program*/) const noexcept override {}
 
   void vertexAttribPointer(GLuint /*index*/, GLint /*size*/, GLenum /*type*/, GLboolean /*normalized*/,
