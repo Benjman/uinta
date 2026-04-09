@@ -50,4 +50,5 @@ The following libraries are required to be available on your path prior to build
 - [Dear ImGui](https://github.com/ocornut/imgui)
 - [glm](https://github.com/g-truc/glm)
 - OpenGL headers
+- [stb](https://github.com/nothings/stb)
 - [yaml-cpp](https://github.com/jbeder/yaml-cpp)
