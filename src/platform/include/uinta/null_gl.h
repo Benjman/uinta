@@ -2,6 +2,7 @@
 #define SRC_PLATFORM_INCLUDE_UINTA_NULL_GL_H_
 
 #include <algorithm>
+#include <atomic>
 
 #include "uinta/gl.h"
 
@@ -15,9 +16,21 @@ struct NullOpenGLApi final : OpenGLApi {
     return &instance;
   }
 
+  void attachShader(GLuint /*program*/, GLuint /*shader*/) const noexcept override {}
+
   void clear(GLbitfield /*unused*/) const noexcept override {}
 
   void clearColor(GLfloat /*r*/, GLfloat /*g*/, GLfloat /*b*/, GLfloat /*a*/) const noexcept override {}
+
+  void compileShader(GLuint /*shader*/) const noexcept override {}
+
+  [[nodiscard]] GLuint createProgram() const noexcept override { return nextId(); }
+
+  [[nodiscard]] GLuint createShader(GLuint /*shaderType*/) const noexcept override { return nextId(); }
+
+  void deleteProgram(GLuint /*program*/) const noexcept override {}
+
+  void deleteShader(GLuint /*unused*/) const noexcept override {}
 
   void disable(GLenum /*cap*/) const noexcept override {}
 
@@ -43,6 +56,26 @@ struct NullOpenGLApi final : OpenGLApi {
   }
 
   void getBooleanv(GLenum /*pname*/, GLboolean* data) const noexcept override { *data = 0; }
+
+  void getProgramInfoLog(GLuint /*program*/, GLsizei maxLength, GLsizei* length,
+                         GLchar* infoLog) const noexcept override {
+    emptyLog(maxLength, length, infoLog);
+  }
+
+  void getProgramiv(GLuint /*program*/, GLenum pname, GLint* params) const noexcept override {
+    *params = pname == GL_LINK_STATUS ? GL_TRUE : 0;
+  }
+
+  void getShaderInfoLog(GLuint /*shader*/, GLsizei maxLength, GLsizei* length,
+                        GLchar* infoLog) const noexcept override {
+    emptyLog(maxLength, length, infoLog);
+  }
+
+  void getShaderiv(GLuint /*shader*/, GLenum pname, GLint* params) const noexcept override {
+    *params = pname == GL_COMPILE_STATUS ? GL_TRUE : 0;
+  }
+
+  GLint getUniformLocation(GLuint /*unused*/, const GLchar* /*unused*/) const noexcept override { return 0; }
 
   void getDoublev(GLenum /*pname*/, GLdouble* data) const noexcept override { *data = 0; }
 
@@ -74,12 +107,32 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void lineWidth(GLfloat /*width*/) const noexcept override {}
 
+  void linkProgram(GLuint /*program*/) const noexcept override {}
+
   void pointSize(GLfloat /*size*/) const noexcept override {}
+
+  void shaderSource(GLuint /*shader*/, GLsizei /*count*/, const GLchar** /*source*/,
+                    const GLint* /*length*/) const noexcept override {}
+
+  void useProgram(GLuint /*program*/) const noexcept override {}
 
   void viewport(GLint /*x*/, GLint /*y*/, GLsizei /*width*/, GLsizei /*height*/) const noexcept override {}
 
  private:
+  mutable std::atomic<GLuint> lastId_ = 0;
+
   NullOpenGLApi() noexcept = default;
+
+  [[nodiscard]] GLuint nextId() const noexcept { return ++lastId_; }
+
+  static void emptyLog(GLsizei maxLength, GLsizei* length, GLchar* infoLog) noexcept {
+    if (length != nullptr) {
+      *length = 0;
+    }
+    if (infoLog != nullptr && maxLength > 0) {
+      *infoLog = '\0';
+    }
+  }
 };
 
 }  // namespace uinta

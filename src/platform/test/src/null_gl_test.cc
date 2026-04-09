@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <set>
 
 namespace uinta {
 
@@ -10,6 +11,49 @@ class NullOpenGLApiTest : public ::testing::Test {
  protected:
   const OpenGLApi* gl = NullOpenGLApi::Instance();
 };
+
+TEST_F(NullOpenGLApiTest, GeneratedIdsAreNonZeroAndUnique) {
+  constexpr GLsizei Count = 3;
+  std::set<GLuint> ids;
+  auto add = [&ids](GLuint id) {
+    EXPECT_NE(0, id);
+    EXPECT_TRUE(ids.insert(id).second) << "Duplicate ID: " << id;
+  };
+
+  for (GLsizei i = 0; i < Count; i++) {
+    add(gl->createProgram());
+    add(gl->createShader(GL_VERTEX_SHADER));
+  }
+}
+
+TEST_F(NullOpenGLApiTest, ShadersCompileAndLink) {
+  GLint value = -1;
+  gl->getShaderiv(1, GL_COMPILE_STATUS, &value);
+  EXPECT_EQ(GL_TRUE, value);
+  gl->getShaderiv(1, GL_INFO_LOG_LENGTH, &value);
+  EXPECT_EQ(0, value);
+  gl->getProgramiv(1, GL_LINK_STATUS, &value);
+  EXPECT_EQ(GL_TRUE, value);
+  gl->getProgramiv(1, GL_INFO_LOG_LENGTH, &value);
+  EXPECT_EQ(0, value);
+  EXPECT_EQ(0, gl->getUniformLocation(1, "uniform"));
+}
+
+TEST_F(NullOpenGLApiTest, InfoLogsAreEmpty) {
+  for (auto getLog : {&OpenGLApi::getShaderInfoLog, &OpenGLApi::getProgramInfoLog}) {
+    std::array<GLchar, 2> log = {'a', 'b'};
+    GLsizei length = -1;
+    (gl->*getLog)(1, static_cast<GLsizei>(log.size()), &length, log.data());
+    EXPECT_EQ(0, length);
+    EXPECT_STREQ("", log.data());
+
+    // OpenGL allows a null length and an empty buffer.
+    log = {'a', 'b'};
+    (gl->*getLog)(1, 0, nullptr, log.data());
+    EXPECT_EQ('a', log.front());
+    (gl->*getLog)(1, 0, nullptr, nullptr);
+  }
+}
 
 TEST_F(NullOpenGLApiTest, QueriesReturnUsableValues) {
   GLint value = -1;
