@@ -48,6 +48,8 @@ struct NullOpenGLApi final : OpenGLApi {
 
   [[nodiscard]] GLuint createShader(GLuint /*shaderType*/) const noexcept override { return nextId(); }
 
+  void cullFace(GLenum /*mode*/) const noexcept override {}
+
   void deleteBuffers(GLsizei /*n*/, GLuint* /*buffers*/) const noexcept override {}
 
   void deleteProgram(GLuint /*program*/) const noexcept override {}
