@@ -2285,6 +2285,17 @@ class CapabilityGuard {
   bool isActive_ = false;
 };
 
+class DepthTestGuard : public CapabilityGuard {
+ public:
+  explicit DepthTestGuard(const OpenGLApi* gl, bool isActive = true) : CapabilityGuard(gl, GL_DEPTH_TEST, isActive) {}
+
+  ~DepthTestGuard() noexcept override = default;
+  DepthTestGuard(const DepthTestGuard&) noexcept = delete;
+  DepthTestGuard& operator=(const DepthTestGuard&) noexcept = delete;
+  DepthTestGuard(DepthTestGuard&&) noexcept = delete;
+  DepthTestGuard& operator=(DepthTestGuard&&) noexcept = delete;
+};
+
 }  // namespace uinta
 
 #endif  // SRC_PLATFORM_INCLUDE_UINTA_GL_H_
