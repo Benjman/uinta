@@ -1,4 +1,5 @@
 list(APPEND PLATFORM_TEST_SRCS
+  src/app_config_test.cc
   src/args_test.cc
   src/desktop_platform_test.cc
   src/desktop_window_test.cc
