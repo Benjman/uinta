@@ -16,6 +16,7 @@ Another C++ game engine.
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
+- Optional fixed timestep with render interpolation (`EngineState::tickInterval`)
 
 ## Architecture
 

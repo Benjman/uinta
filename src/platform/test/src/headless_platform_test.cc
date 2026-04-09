@@ -15,6 +15,13 @@ TEST(HeadlessPlatformTest, RuntimeNeverDecreases) {
   }
 }
 
+TEST(HeadlessPlatformTest, SleepForBlocksForAtLeastTheGivenTime) {
+  const HeadlessPlatform platform;
+  const auto start = platform.runtime();
+  platform.sleepFor(0.01);
+  EXPECT_GE(platform.runtime() - start, 0.01);
+}
+
 TEST(HeadlessPlatformTest, RequestCloseDispatchesExactlyOnce) {
   HeadlessPlatform platform;
   i32 closeRequests = 0;

@@ -67,6 +67,9 @@ class Platform {
   // False when there is nothing to draw to. `Engine` then skips the render stages.
   [[nodiscard]] virtual bool canRender() const noexcept { return true; }
 
+  // Blocks the calling thread. Virtual so tests can advance a fake clock.
+  virtual void sleepFor(time_t seconds) const noexcept;
+
   virtual void makeFullscreen(bool makeFullscreen, Window*, const Monitor* = nullptr) noexcept = 0;
 
   Engine* engine() const noexcept { return engine_; }

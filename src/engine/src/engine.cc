@@ -4,6 +4,7 @@
 #include <absl/strings/str_cat.h>
 #include <absl/strings/str_format.h>
 
+#include <algorithm>
 #include <cassert>
 #include <string>
 
@@ -12,6 +13,18 @@
 #include "uinta/gl.h"
 
 namespace uinta {
+
+namespace {
+
+time_t frameInterval(const Monitor* monitor) noexcept {
+  if (monitor == nullptr || monitor->hz() == 0) {
+    LOG(WARNING) << "Monitor refresh rate unavailable, defaulting frame interval to 60hz";
+    return 1.0 / 60;
+  }
+  return 1.0 / monitor->hz();
+}
+
+}  // namespace
 
 namespace _ {
 
@@ -69,23 +82,91 @@ Engine::Engine(const EngineDependencies& deps) noexcept {
     dispatchers_.dispatch<EngineEvent::ViewportSizeChange>(ViewportSizeChange(width, height));
     LOG(INFO) << absl::StrFormat("Event: Viewport size change (%u, %u)", width, height);
   });
+
+  state_.frameInterval(frameInterval(platform->primaryMonitor().value_or(nullptr)));
+
+  platform->addListener<PlatformEvent::OnMonitorChange>(
+      [this](const auto& event) { state_.frameInterval(frameInterval(event.monitor)); });
 }
 
 void Engine::run() noexcept {
+  if (auto step = state_.tickInterval(); step.has_value()) {
+    runFixed(*step);
+  } else {
+    runVariable();
+  }
+}
+
+void Engine::runVariable() noexcept {
   const auto* platform = service<Platform>();
   time_t startTime = platform->runtime();
   while (!state_.isClosing()) {
     if (auto status = platform->pollEvents(); !status.ok()) {
       LOG(FATAL) << status.message();
     }
-    state_.updateRuntime(platform->runtime() - startTime);
-    advance<EngineStage::PreTick>();
-    advance<EngineStage::Tick>();
-    advance<EngineStage::PostTick>();
-    state_.addTick();
+    do {
+      state_.updateRuntime(platform->runtime() - startTime);
+      advance<EngineStage::PreTick>();
+      advance<EngineStage::Tick>();
+      advance<EngineStage::PostTick>();
+      state_.addTick();
+    } while (state_.runtime() < state_.nextFrame());
     state_.updateRuntime(platform->runtime() - startTime);
     if (platform->canRender()) {
       renderFrame();
+    }
+    state_.scheduleNextFrame();
+  }
+}
+
+void Engine::runFixed(time_t step) noexcept {
+  const auto* platform = service<Platform>();
+  // Continue from the current runtime, so that calling `run()` again doesn't produce a negative delta.
+  const time_t startTime = platform->runtime() - state_.runtime();
+  time_t accumulator = 0;
+
+  while (!state_.isClosing()) {
+    // Once per iteration only: `delta()` must cover all of the time since the previous iteration.
+    state_.updateRuntime(platform->runtime() - startTime);
+    if (auto status = platform->pollEvents(); !status.ok()) {
+      LOG(FATAL) << status.message();
+    }
+
+    // The loop sleeps for up to a full tick, so with a long step an ordinary frame could exceed `maxFrameTime`.
+    const time_t maxFrameTime = std::max(state_.maxFrameTime(), 2 * step);
+    if (state_.delta() > maxFrameTime) {
+      LOG(WARNING) << absl::StrFormat("Frame took %.3fs; dropping %.3fs of simulation time.", state_.delta(),
+                                      state_.delta() - maxFrameTime);
+    }
+    accumulator += std::min(state_.delta(), maxFrameTime);
+
+    while (accumulator >= step && !state_.isClosing()) {
+      advance<EngineStage::PreTick>();
+      advance<EngineStage::Tick>();
+      advance<EngineStage::PostTick>();
+      state_.addTick();
+      accumulator -= step;
+    }
+    if (state_.isClosing()) {
+      break;
+    }
+
+    const bool canRender = platform->canRender();
+    if (canRender && state_.runtime() >= state_.nextFrame()) {
+      state_.tickAlpha(accumulator / step);
+      renderFrame();
+      state_.scheduleNextFrame();
+    }
+
+    // Sleep until the next tick or frame is due, whichever comes first. Waking late is fine: the accumulator picks up
+    // the difference.
+    const time_t now = platform->runtime() - startTime;
+    time_t wakeAt = state_.runtime() + (step - accumulator);
+    if (canRender) {
+      wakeAt = std::min(wakeAt, state_.nextFrame());
+    }
+    if (!state_.isClosing() && wakeAt > now) {
+      platform->sleepFor(wakeAt - now);
     }
   }
 }

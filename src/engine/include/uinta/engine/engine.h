@@ -83,6 +83,10 @@ class Engine {
   void postTick() noexcept;
   void postRender() noexcept;
 
+  void runVariable() noexcept;
+
+  void runFixed(time_t step) noexcept;
+
   void renderFrame() noexcept;
 
   template <EngineStage S>

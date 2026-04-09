@@ -10,6 +10,7 @@ list(APPEND PLATFORM_SRCS src/desktop_window.cc)
 list(APPEND PLATFORM_SRCS src/file.cc)
 list(APPEND PLATFORM_SRCS src/glfw_platform_api.cc)
 list(APPEND PLATFORM_SRCS src/headless_platform.cc)
+list(APPEND PLATFORM_SRCS src/platform.cc)
 list(APPEND PLATFORM_SRCS src/window.cc)
 
 add_library(platform STATIC ${PLATFORM_SRCS})

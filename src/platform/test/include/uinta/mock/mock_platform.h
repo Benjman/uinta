@@ -70,6 +70,9 @@ struct MockPlatform : Platform {
   std::function<bool()> onCanRender = [] { return true; };
   [[nodiscard]] bool canRender() const noexcept override { return onCanRender(); }
 
+  std::function<void(time_t)> onSleepFor = [this](time_t seconds) { runtime_ += seconds; };
+  void sleepFor(time_t seconds) const noexcept override { onSleepFor(seconds); }
+
   std::function<Status()> onSwapBuffers = []() -> Status { return OkStatus(); };
   Status swapBuffers() const noexcept override { return onSwapBuffers(); }
 
