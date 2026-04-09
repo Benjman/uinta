@@ -3,10 +3,12 @@
 
 #include <absl/log/log.h>
 
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <optional>
 
+#include "uinta/engine/engine_stage.h"
 #include "uinta/flags.h"
 #include "uinta/types.h"
 
@@ -20,6 +22,13 @@ class EngineState {
   void updateRuntime(time_t runtime) noexcept {
     delta_ = runtime - runtime_;
     runtime_ = runtime;
+  }
+
+  time_t updateStageDelta(EngineStage stage, time_t currentRuntime) noexcept {
+    auto index = static_cast<size_t>(stage);
+    auto delta = currentRuntime - stageRuntimes_[index];
+    stageRuntimes_[index] = currentRuntime;
+    return delta;
   }
 
   void addTick(i32 count = 1) noexcept { tickCount_ += count; }
@@ -118,6 +127,7 @@ class EngineState {
   std::optional<time_t> tickInterval_;
   time_t maxFrameTime_ = 0.25;
   time_t tickAlpha_ = 0;
+  std::array<time_t, 6> stageRuntimes_ = {0, 0, 0, 0, 0, 0};
   count_t frameCount_ = 0;
   count_t tickCount_ = 0;
 

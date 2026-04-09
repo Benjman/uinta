@@ -36,7 +36,7 @@ void unregisterService(Engine* engine, std::type_index type) noexcept { engine->
 
 }  // namespace _
 
-Engine::Engine(const EngineDependencies& deps) noexcept {
+Engine::Engine(const EngineDependencies& deps) noexcept : scenes_(this) {
   assert(deps.appConfig && "Engine::Engine(): AppConfig cannot be null!");
   registerService<AppConfig>(deps.appConfig);
   assert(deps.args && "Engine::Engine(): ArgsProcessor cannot be null!");
@@ -101,6 +101,7 @@ void Engine::runVariable() noexcept {
   const auto* platform = service<Platform>();
   time_t startTime = platform->runtime();
   while (!state_.isClosing()) {
+    scenes_.flush();
     if (auto status = platform->pollEvents(); !status.ok()) {
       LOG(FATAL) << status.message();
     }
@@ -126,6 +127,7 @@ void Engine::runFixed(time_t step) noexcept {
   time_t accumulator = 0;
 
   while (!state_.isClosing()) {
+    scenes_.flush();
     // Once per iteration only: `delta()` must cover all of the time since the previous iteration.
     state_.updateRuntime(platform->runtime() - startTime);
     if (auto status = platform->pollEvents(); !status.ok()) {
@@ -141,9 +143,9 @@ void Engine::runFixed(time_t step) noexcept {
     accumulator += std::min(state_.delta(), maxFrameTime);
 
     while (accumulator >= step && !state_.isClosing()) {
-      advance<EngineStage::PreTick>();
-      advance<EngineStage::Tick>();
-      advance<EngineStage::PostTick>();
+      scenes_.advance<EngineStage::PreTick>(step);
+      scenes_.advance<EngineStage::Tick>(step);
+      scenes_.advance<EngineStage::PostTick>(step);
       state_.addTick();
       accumulator -= step;
     }
@@ -181,17 +183,5 @@ void Engine::renderFrame() noexcept {
   }
   state_.addFrame();
 }
-
-void Engine::preTick() noexcept {}
-
-void Engine::tick() noexcept {}
-
-void Engine::postTick() noexcept {}
-
-void Engine::preRender() noexcept {}
-
-void Engine::render() noexcept {}
-
-void Engine::postRender() noexcept {}
 
 }  // namespace uinta

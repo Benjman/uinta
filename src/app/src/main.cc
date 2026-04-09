@@ -21,6 +21,7 @@ int main(int argc, const char** argv) {
         .appConfig = &appConfig,
         .args = &args,
     });
+    engine.addScene<uinta::EmptyScene>();
     engine.run();
   }
 
