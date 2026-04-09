@@ -1,8 +1,10 @@
 #version 330 core
+in vec2 vUv;
+
 out vec4 oColor;
 
-uniform vec4 uColor = vec4(1);
+uniform sampler2D uTexture;
 
 void main() {
-  oColor = vec4(uColor);
+  oColor = texture(uTexture, vUv);
 }
