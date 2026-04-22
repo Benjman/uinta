@@ -68,6 +68,10 @@ inline constexpr CliArg<bool> Help{
     .shortName = 'h',
     .help = "Print this message and exit",
 };
+inline constexpr CliArg<std::string> Locale{
+    .name = "locale",
+    .help = "Display locale",
+};
 
 }  // namespace args
 

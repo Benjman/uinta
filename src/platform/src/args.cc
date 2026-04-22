@@ -42,7 +42,7 @@ bool matches(const ArgSpec& spec, std::string_view key) noexcept {
 }  // namespace
 
 ArgsProcessor::ArgsProcessor(i32 argc, const char** argv, std::initializer_list<ArgSpec> appArgs) noexcept {
-  for (const ArgSpec& spec : {ArgSpec(args::AppConfigFilePath), ArgSpec(args::Help)}) {
+  for (const ArgSpec& spec : {ArgSpec(args::AppConfigFilePath), ArgSpec(args::Help), ArgSpec(args::Locale)}) {
     add(spec);
   }
   for (const auto& spec : appArgs) {

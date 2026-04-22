@@ -14,6 +14,7 @@ Another C++ game engine.
 - OpenGL API abstraction with mock support for testing
 - OpenGL rendering primitives: `Shader`, `Vbo`, `Vao`, and `Uniform` classes
 - `Scene` system with layered scene management, lifecycle events, and debug UI
+- `LocalizationSystem` service with per-locale YAML text, named placeholders checked at compile time (`Message`), and extra text from games and plugins (`addSource()`)
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)

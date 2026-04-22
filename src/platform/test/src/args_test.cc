@@ -35,6 +35,7 @@ TEST(ArgsProcessorTest, AbsentArgsHaveNoValue) {
   const auto args = process({});
   EXPECT_FALSE(args.get(args::AppConfigFilePath).has_value());
   EXPECT_FALSE(args.get(args::Help).has_value());
+  EXPECT_FALSE(args.get(args::Locale).has_value());
   EXPECT_FALSE(args.get(Bot).has_value());
   EXPECT_FALSE(args.get(Port).has_value());
 }
@@ -46,8 +47,9 @@ TEST(ArgsProcessorTest, ProgramNameIsNotAnArg) {
 }
 
 TEST(ArgsProcessorTest, EngineArgs) {
-  const auto args = process({"--opt=/tmp/config.yml"});
+  const auto args = process({"--opt=/tmp/config.yml", "--locale=en_US"});
   EXPECT_EQ(args.get(args::AppConfigFilePath), "/tmp/config.yml");
+  EXPECT_EQ(args.get(args::Locale), "en_US");
 }
 
 TEST(ArgsProcessorTest, AppArgs) {

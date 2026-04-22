@@ -7,14 +7,30 @@
 #include <algorithm>
 #include <cassert>
 #include <string>
+#include <utility>
 
 #include "uinta/app_config.h"
 #include "uinta/args.h"
 #include "uinta/gl.h"
+#include "uinta/localization/localization_system.h"
 
 namespace uinta {
 
 namespace {
+
+Locale resolveLocale(const ArgsProcessor* args) noexcept {
+  assert(args && "Engine::Engine(): ArgsProcessor cannot be null!");
+  Locale fallback;
+  if (const auto tag = args->get(args::Locale)) {
+    if (auto locale = Locale::Parse(*tag)) {
+      return *std::move(locale);
+    }
+    LOG(ERROR) << absl::StrFormat("Invalid locale '%s', using '%s'.", *tag, fallback.tag());
+  }
+  return fallback;
+}
+
+}  // namespace
 
 time_t frameInterval(const Monitor* monitor) noexcept {
   if (monitor == nullptr || monitor->hz() == 0) {
@@ -23,8 +39,6 @@ time_t frameInterval(const Monitor* monitor) noexcept {
   }
   return 1.0 / monitor->hz();
 }
-
-}  // namespace
 
 namespace _ {
 
@@ -36,7 +50,7 @@ void unregisterService(Engine* engine, std::type_index type) noexcept { engine->
 
 }  // namespace _
 
-Engine::Engine(const EngineDependencies& deps) noexcept : scenes_(this) {
+Engine::Engine(const EngineDependencies& deps) noexcept : localization_(this, resolveLocale(deps.args)), scenes_(this) {
   assert(deps.appConfig && "Engine::Engine(): AppConfig cannot be null!");
   registerService<AppConfig>(deps.appConfig);
   assert(deps.args && "Engine::Engine(): ArgsProcessor cannot be null!");
