@@ -6,10 +6,12 @@ Another C++ game engine.
 
 - Modular CMake build system with three components
 - Fundamental type definitions (integer/float aliases)
-- Placeholder `Engine` class
+- `Engine` class with game loop, tick/render stages, and event system
+- Platform layer with windowing, input polling, and monitor support (GLFW backend)
 - OpenGL API abstraction with mock support for testing
 - Code style enforcement (Google C++ style via clang-format, cpplint)
 - Debug/Release build configuration
+- Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
 
 ## Architecture
 
@@ -17,7 +19,8 @@ Another C++ game engine.
 |----------|-----------------------------------|
 | platform | OS/windowing abstraction (GLFW)   |
 | engine   | Core engine functionality         |
-| app      | Demo/test application             |
+
+The demo application (`app`) lives in the sibling `uinta-game` project, which consumes this repo as an installed `find_package(uinta)` package rather than building in-tree.
 
 ## Building
 
@@ -25,9 +28,13 @@ Another C++ game engine.
 
 ```sh
 git clone --recurse-submodules --shallow-submodules git@github.com:Benjman/uinta.git
-cmake -B build . && make -j$(nproc) --directory build
-./build/src/app/app
+cmake -B build . -DCMAKE_INSTALL_PREFIX=<prefix> && make -j$(nproc) --directory build
+cmake --install build
 ```
+
+To run the demo, build the `uinta-game` project against the installed
+package: `cmake -B build . -DCMAKE_PREFIX_PATH=<prefix>` from within
+`uinta-game`, then build and run its `app` target.
 
 ### Required libraries
 
