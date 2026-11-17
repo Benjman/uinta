@@ -70,6 +70,16 @@ struct MockOpenGLApi : OpenGLApi {
   std::function<void(GLfloat, GLfloat, GLfloat, GLfloat)> onClearColor = [](auto, auto, auto, auto) {};
   void clearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) const noexcept override { onClearColor(r, g, b, a); }
 
+  std::function<void(GLenum, GLint, const GLfloat*)> onClearBufferfv = [](auto, auto, const auto*) {};
+  void clearBufferfv(GLenum buffer, GLint drawbuffer, const GLfloat* value) const noexcept override {
+    onClearBufferfv(buffer, drawbuffer, value);
+  }
+
+  std::function<void(GLenum, GLint, GLfloat, GLint)> onClearBufferfi = [](auto, auto, auto, auto) {};
+  void clearBufferfi(GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil) const noexcept override {
+    onClearBufferfi(buffer, drawbuffer, depth, stencil);
+  }
+
   std::function<void(GLenum, GLenum, GLintptr, GLintptr, GLsizeiptr)> onCopyBufferSubData = [](auto, auto, auto, auto,
                                                                                                auto) {};
   void copyBufferSubData(GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset,
@@ -250,6 +260,11 @@ struct MockOpenGLApi : OpenGLApi {
                                                                                            const auto*) {};
   void namedBufferSubData(GLuint buffer, GLintptr offset, GLsizeiptr size, const void* data) const noexcept override {
     onNamedBufferSubData(buffer, offset, size, data);
+  }
+
+  std::function<void(GLenum, GLuint, GLsizei, const GLchar*)> onObjectLabel = [](auto, auto, auto, const auto*) {};
+  void objectLabel(GLenum identifier, GLuint name, GLsizei length, const GLchar* label) const noexcept override {
+    onObjectLabel(identifier, name, length, label);
   }
 
   std::function<void(GLfloat)> onPointSize = [](auto) {};
@@ -570,6 +585,9 @@ struct MockOpenGLApi : OpenGLApi {
 
   std::function<void(GLsizei, const GLenum*)> onDrawBuffers = [](auto, const auto*) {};
   void drawBuffers(GLsizei n, const GLenum* bufs) const noexcept override { onDrawBuffers(n, bufs); }
+
+  std::function<void(GLboolean)> onDepthMask = [](auto) {};
+  void depthMask(GLboolean flag) const noexcept override { onDepthMask(flag); }
 };
 
 }  // namespace uinta

@@ -50,6 +50,11 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void clear(GLbitfield /*unused*/) const noexcept override {}
 
+  void clearBufferfv(GLenum /*buffer*/, GLint /*drawbuffer*/, const GLfloat* /*value*/) const noexcept override {}
+
+  void clearBufferfi(GLenum /*buffer*/, GLint /*drawbuffer*/, GLfloat /*depth*/,
+                     GLint /*stencil*/) const noexcept override {}
+
   void clearColor(GLfloat /*r*/, GLfloat /*g*/, GLfloat /*b*/, GLfloat /*a*/) const noexcept override {}
 
   void compileShader(GLuint /*shader*/) const noexcept override {}
@@ -167,6 +172,9 @@ struct NullOpenGLApi final : OpenGLApi {
 
   void namedBufferSubData(GLuint /*buffer*/, GLintptr /*offset*/, GLsizeiptr /*size*/,
                           const void* /*data*/) const noexcept override {}
+
+  void objectLabel(GLenum /*identifier*/, GLuint /*name*/, GLsizei /*length*/,
+                   const GLchar* /*label*/) const noexcept override {}
 
   void pointSize(GLfloat /*size*/) const noexcept override {}
 
@@ -312,6 +320,8 @@ struct NullOpenGLApi final : OpenGLApi {
   }
 
   void drawBuffers(GLsizei /*n*/, const GLenum* /*bufs*/) const noexcept override {}
+
+  void depthMask(GLboolean /*flag*/) const noexcept override {}
 
  private:
   mutable std::atomic<GLuint> lastId_ = 0;
