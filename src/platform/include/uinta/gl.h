@@ -314,6 +314,35 @@ struct OpenGLApi {
    */
   virtual void clearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) const noexcept = 0;
 
+  /*! `glClearBufferfv` — clear an individual buffer of the currently bound
+   * draw framebuffer
+   *
+   *  @brief `glClearBufferfv` clears the specified buffer to the specified
+   * value(s). Unlike `glClear`, it targets a single draw buffer and does not
+   * use the values set by `glClearColor` / `glClearDepth`. Respects the color
+   * and depth write masks.
+   *
+   *  @param `buffer` Specify the buffer to clear. One of GL_COLOR or GL_DEPTH.
+   *  @param `drawbuffer` For GL_COLOR, the index of the draw buffer to clear.
+   * Must be zero for GL_DEPTH.
+   *  @param `value` A pointer to the value(s) to clear the buffer to: four
+   * values for GL_COLOR, one for GL_DEPTH.
+   */
+  virtual void clearBufferfv(GLenum buffer, GLint drawbuffer, const GLfloat* value) const noexcept = 0;
+
+  /*! `glClearBufferfi` — clear the depth and stencil buffers of the currently
+   * bound draw framebuffer simultaneously
+   *
+   *  @brief `glClearBufferfi` clears the combined depth-stencil buffer.
+   * Respects the depth and stencil write masks.
+   *
+   *  @param `buffer` Must be GL_DEPTH_STENCIL.
+   *  @param `drawbuffer` Must be zero.
+   *  @param `depth` The value to clear the depth buffer to.
+   *  @param `stencil` The value to clear the stencil buffer to.
+   */
+  virtual void clearBufferfi(GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil) const noexcept = 0;
+
   /*! `glCompileShader` — Compiles a shader object
    *
    *  @brief `glCompileShader` compiles the source code strings that have been
@@ -2206,6 +2235,14 @@ struct OpenGLApiImpl : OpenGLApi {
   void clear(GLbitfield mask) const noexcept override { glClear(mask); }
 
   void clearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) const noexcept override { glClearColor(r, g, b, a); }
+
+  void clearBufferfv(GLenum buffer, GLint drawbuffer, const GLfloat* value) const noexcept override {
+    glClearBufferfv(buffer, drawbuffer, value);
+  }
+
+  void clearBufferfi(GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil) const noexcept override {
+    glClearBufferfi(buffer, drawbuffer, depth, stencil);
+  }
 
   void compileShader(GLuint shader) const noexcept override { glCompileShader(shader); }
 

@@ -70,6 +70,16 @@ struct MockOpenGLApi : OpenGLApi {
   std::function<void(GLfloat, GLfloat, GLfloat, GLfloat)> onClearColor = [](auto, auto, auto, auto) {};
   void clearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) const noexcept override { onClearColor(r, g, b, a); }
 
+  std::function<void(GLenum, GLint, const GLfloat*)> onClearBufferfv = [](auto, auto, const auto*) {};
+  void clearBufferfv(GLenum buffer, GLint drawbuffer, const GLfloat* value) const noexcept override {
+    onClearBufferfv(buffer, drawbuffer, value);
+  }
+
+  std::function<void(GLenum, GLint, GLfloat, GLint)> onClearBufferfi = [](auto, auto, auto, auto) {};
+  void clearBufferfi(GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil) const noexcept override {
+    onClearBufferfi(buffer, drawbuffer, depth, stencil);
+  }
+
   std::function<void(GLenum, GLenum, GLintptr, GLintptr, GLsizeiptr)> onCopyBufferSubData = [](auto, auto, auto, auto,
                                                                                                auto) {};
   void copyBufferSubData(GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset,

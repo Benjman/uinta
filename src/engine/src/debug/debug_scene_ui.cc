@@ -8,12 +8,14 @@
 
 #include "uinta/debug/ui/basic_shader_ui.h"
 #include "uinta/debug/ui/camera_ui.h"
+#include "uinta/debug/ui/deferred_ui.h"
 #include "uinta/debug/ui/engine_ui.h"
 #include "uinta/debug/ui/imgui_ui.h"
 #include "uinta/debug/ui/input_ui.h"
 #include "uinta/debug/ui/platform_ui.h"
 #include "uinta/debug/ui/post_process_ui.h"
 #include "uinta/debug/ui/scene_ui.h"
+#include "uinta/deferred/deferred_renderer.h"
 #include "uinta/engine/cursor_manager.h"
 #include "uinta/engine/engine.h"
 #include "uinta/engine/engine_events.h"
@@ -138,6 +140,9 @@ void DebugSceneUi::render(time_t /*unused*/) noexcept {
   RenderPlatformUi(platform_);
   if (auto* processor = engine()->service<PostProcessor>()) {
     RenderPostProcessUi(processor);
+  }
+  if (auto* deferred = engine()->service<DeferredRenderer>()) {
+    RenderDeferredUi(deferred);
   }
   RenderSceneUi(engine());
 
