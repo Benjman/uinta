@@ -22,6 +22,7 @@ cmake --build "$BUILD_DIR" -j"$(nproc)"
 
 echo "Running tests to generate coverage data..."
 find "$BUILD_DIR" -name "*.gcda" -delete
+"$BUILD_DIR/src/net/test/net_test"
 "$BUILD_DIR/src/platform/test/platform_test"
 "$BUILD_DIR/src/engine/test/engine_test"
 

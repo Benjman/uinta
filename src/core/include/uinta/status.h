@@ -1,5 +1,5 @@
-#ifndef SRC_PLATFORM_INCLUDE_UINTA_STATUS_H_
-#define SRC_PLATFORM_INCLUDE_UINTA_STATUS_H_
+#ifndef SRC_CORE_INCLUDE_UINTA_STATUS_H_
+#define SRC_CORE_INCLUDE_UINTA_STATUS_H_
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
@@ -49,4 +49,4 @@ using absl::UnknownError;
 
 }  // namespace uinta
 
-#endif  // SRC_PLATFORM_INCLUDE_UINTA_STATUS_H_
+#endif  // SRC_CORE_INCLUDE_UINTA_STATUS_H_

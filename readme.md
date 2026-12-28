@@ -4,7 +4,7 @@ Another C++ game engine.
 
 ## What Exists
 
-- Modular CMake build system with three components
+- Modular CMake build system with separately linkable modules
 - Fundamental type definitions (integer/float aliases)
 - `Engine` class with game loop, tick/render stages, and event system
 - `AppConfig` system for YAML-based configuration with typed getters/setters
@@ -24,11 +24,14 @@ Another C++ game engine.
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
 - Optional fixed timestep with render interpolation (`EngineState::tickInterval`)
+- Networking: `ByteWriter` and `ByteReader` for messages, and a `Transport` interface with an in-process implementation (`LoopbackTransport`)
 
 ## Architecture
 
 | Module   | Purpose                           |
 |----------|-----------------------------------|
+| core     | Basic types and error handling    |
+| net      | Messages between server and clients |
 | platform | OS/windowing abstraction (GLFW)   |
 | engine   | Core engine functionality         |
 
@@ -97,6 +100,31 @@ up on at most `maxFrameTime` seconds (0.25 by default, and never less than two t
 
 Input is polled once per frame, but a frame can contain zero ticks or several. A key press can therefore be missed or
 seen twice if it's read in `tick()`. Read input in `preRender()` and queue it for the next tick.
+
+## Networking
+
+`uinta::net` moves messages between a server and its clients, and the game decides what they mean. It doesn't depend on
+`platform` or `engine`. So far, both ends must be in the same process:
+
+```cpp
+auto server = uinta::LoopbackTransport::listen();
+auto client = uinta::LoopbackTransport::connect(server.get());
+
+for (const auto& event : server->poll(now)) {
+  if (event.type != uinta::NetEvent::Type::Message) continue;
+  uinta::ByteReader reader(event.payload);
+  const auto type = reader.read<uinta::u8>();
+  const auto name = reader.readString(32);
+  if (!reader.isComplete()) {
+    server->disconnect(event.peer, uinta::DisconnectReason::Misbehaving);
+  }
+}
+```
+
+- **Poll in `preTick()`, and send and `flush()` in `postTick()`.**
+- **Peer ids come from `Connected` events.** Every one is followed by exactly one `Disconnected`.
+- **Event payloads only last until the next `poll()`.** Copy anything that you need for longer.
+- **Validate what you read.** `ByteReader` checks the encoding, not the values.
 
 ## Building
 

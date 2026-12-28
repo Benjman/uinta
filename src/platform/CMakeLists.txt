@@ -24,7 +24,7 @@ include(GLFW)
 
 target_link_libraries(
   platform
-  PUBLIC ${PLATFORM_LIBS}
+  PUBLIC uinta::core ${PLATFORM_LIBS}
   PRIVATE ${PLATFORM_PRIVATE_LIBS} ${UINTA_LIBS})
 
 target_include_directories(

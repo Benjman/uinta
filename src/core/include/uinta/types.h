@@ -1,5 +1,5 @@
-#ifndef SRC_PLATFORM_INCLUDE_UINTA_TYPES_H_
-#define SRC_PLATFORM_INCLUDE_UINTA_TYPES_H_
+#ifndef SRC_CORE_INCLUDE_UINTA_TYPES_H_
+#define SRC_CORE_INCLUDE_UINTA_TYPES_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -29,4 +29,4 @@ using time_t = f64;
 
 }  // namespace uinta
 
-#endif  // SRC_PLATFORM_INCLUDE_UINTA_TYPES_H_
+#endif  // SRC_CORE_INCLUDE_UINTA_TYPES_H_

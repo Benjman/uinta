@@ -96,6 +96,8 @@ if(UINTA_ENABLE_COVERAGE AND CMAKE_BUILD_TYPE STREQUAL "Debug")
   endif()
 endif()
 
+add_subdirectory(src/core)
+add_subdirectory(src/net)
 add_subdirectory(src/platform)
 add_subdirectory(src/engine)
 add_subdirectory(src/app)
@@ -130,7 +132,7 @@ install(DIRECTORY src/platform/lib/eventpp/include/ DESTINATION
   ${CMAKE_INSTALL_INCLUDEDIR})
 
 install(
-  TARGETS platform engine glad eventpp imgui
+  TARGETS core net platform engine glad eventpp imgui
   EXPORT uinta-targets
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
