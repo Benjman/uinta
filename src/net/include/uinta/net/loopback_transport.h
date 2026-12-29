@@ -65,6 +65,7 @@ class LoopbackTransport final : public Transport {
     LoopbackTransport* remote = nullptr;
     u16 remoteIndex = 0;
     std::vector<Pending> inbox;
+    u64 inboxSize = 0;  // Total payload bytes in the inbox
     PeerStats stats;
   };
 
@@ -76,6 +77,8 @@ class LoopbackTransport final : public Transport {
 
   // Tells the other end that the connection is over, if it doesn't know yet.
   static void unlink(Slot*, DisconnectReason) noexcept;
+
+  static void close(Slot*, DisconnectReason) noexcept;
 
   static void release(Slot*) noexcept;
 

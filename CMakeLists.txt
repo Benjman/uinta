@@ -132,7 +132,7 @@ install(DIRECTORY src/platform/lib/eventpp/include/ DESTINATION
   ${CMAKE_INSTALL_INCLUDEDIR})
 
 install(
-  TARGETS core net platform engine glad eventpp imgui
+  TARGETS core enet net platform engine glad eventpp imgui
   EXPORT uinta-targets
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}

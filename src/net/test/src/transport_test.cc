@@ -3,14 +3,17 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
 
+#include "uinta/net/enet_transport.h"
 #include "uinta/net/loopback_transport.h"
 #include "uinta/types.h"
 
@@ -32,6 +35,9 @@ class Network {
   virtual ~Network() = default;
   virtual std::unique_ptr<Transport> listen(const TransportConfig&) = 0;
   virtual std::unique_ptr<Transport> connect(const TransportConfig&) = 0;
+
+  // Called between polls. Returns false when it's time to give up.
+  virtual bool wait() = 0;
 };
 
 class LoopbackNetwork final : public Network {
@@ -46,8 +52,38 @@ class LoopbackNetwork final : public Network {
     return LoopbackTransport::connect(server_, config);
   }
 
+  bool wait() override { return ++polls_ < 1000; }
+
  private:
   LoopbackTransport* server_ = nullptr;
+  u32 polls_ = 0;
+};
+
+class EnetNetwork final : public Network {
+ public:
+  std::unique_ptr<Transport> listen(const TransportConfig& config) override {
+    auto server = EnetTransport::listen(0, config);
+    EXPECT_TRUE(server.ok()) << server.status();
+    port_ = (*server)->port();
+    return *std::move(server);
+  }
+
+  std::unique_ptr<Transport> connect(const TransportConfig& config) override {
+    auto client = EnetTransport::connect("127.0.0.1", port_, config);
+    EXPECT_TRUE(client.ok()) << client.status();
+    return *std::move(client);
+  }
+
+  bool wait() override {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    return std::chrono::steady_clock::now() < deadline_;
+  }
+
+ private:
+  u16 port_ = 0;
+  // Less than the time limit in CMake, so that a failure says what went wrong.
+  const std::chrono::steady_clock::time_point deadline_ =
+      std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
 };
 
 // Keeps a copy of everything that its transport receives.
@@ -128,19 +164,17 @@ class TransportTest : public testing::TestWithParam<NetworkParam> {
 
   // Polls everything until `isDone`. Returns false if that doesn't happen.
   bool pump(const std::function<bool()>& isDone) {
-    for (u32 i = 0; i < 100; ++i) {
-      if (isDone()) {
-        return true;
+    while (!isDone()) {
+      if (!network_->wait()) {
+        return false;
       }
       now_ += 0.01;
       server_.poll(now_);
       for (auto& client : clients_) {
-        if (client->transport) {
-          client->poll(now_);
-        }
+        client->poll(now_);
       }
     }
-    return isDone();
+    return true;
   }
 
   std::unique_ptr<Network> network_ = GetParam().create();
@@ -357,8 +391,42 @@ TEST_P(TransportTest, CountsBytes) {
   EXPECT_GE(server_.transport->stats(server_.peer()).bytesReceived, received + 5);
 }
 
+TEST_P(TransportTest, DisconnectsSlowPeer) {
+  config_.maxQueuedSize = 4000;
+  listen();
+  auto* client = join();
+  const auto peer = server_.peer();
+  const std::string payload(1000, 'x');
+  // Nothing is polled, so nothing arrives.
+  for (u32 i = 0; i < 4; ++i) {
+    ASSERT_TRUE(server_.transport->send(peer, 0, Delivery::Reliable, asBytes(payload)).ok());
+  }
+  EXPECT_EQ(4000, server_.transport->stats(peer).bytesQueued);
+  EXPECT_TRUE(IsResourceExhausted(server_.transport->send(peer, 0, Delivery::Reliable, asBytes("x"))));
+  EXPECT_TRUE(IsNotFound(server_.transport->send(peer, 0, Delivery::Reliable, asBytes("x"))));
+
+  ASSERT_TRUE(pump([&] { return client->count(Type::Disconnected) == 1 && server_.count(Type::Disconnected) == 1; }));
+  EXPECT_EQ(DisconnectReason::TooSlow, server_.last(Type::Disconnected)->reason);
+  EXPECT_EQ(DisconnectReason::TooSlow, client->last(Type::Disconnected)->reason);
+}
+
+TEST_P(TransportTest, QueueEmptiesOnceDelivered) {
+  config_.maxQueuedSize = 4000;
+  listen();
+  auto* client = join();
+  const std::string payload(1000, 'x');
+  for (const auto delivery : {Delivery::Reliable, Delivery::Unreliable}) {
+    for (u32 i = 0; i < 4; ++i) {
+      ASSERT_TRUE(client->transport->send(client->peer(), 0, delivery, asBytes(payload)).ok());
+    }
+    ASSERT_TRUE(pump([&] { return client->transport->stats(client->peer()).bytesQueued == 0; }));
+  }
+  EXPECT_EQ(0, client->count(Type::Disconnected));
+}
+
 INSTANTIATE_TEST_SUITE_P(Transports, TransportTest,
-                         testing::Values(NetworkParam{"Loopback", [] { return std::make_unique<LoopbackNetwork>(); }}),
+                         testing::Values(NetworkParam{"Loopback", [] { return std::make_unique<LoopbackNetwork>(); }},
+                                         NetworkParam{"Enet", [] { return std::make_unique<EnetNetwork>(); }}),
                          [](const auto& info) { return info.param.name; });
 
 }  // namespace

@@ -7,3 +7,6 @@
 [submodule "lib/imgui"]
 	path = lib/imgui
 	url = https://github.com/ocornut/imgui
+[submodule "src/net/lib/enet"]
+	path = src/net/lib/enet
+	url = https://github.com/lsalzman/enet.git

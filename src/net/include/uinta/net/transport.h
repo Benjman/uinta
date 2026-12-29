@@ -19,6 +19,7 @@ enum class DisconnectReason : u8 {
   ServerFull,
   ProtocolMismatch,
   Misbehaving,
+  TooSlow,  // More was queued for the peer than it could receive
 };
 
 // Refers to one connection. The generation stops an old id from matching a new peer in the same slot. A
@@ -45,6 +46,7 @@ struct PeerStats {
   f32 packetLoss = 0;        // From 0 to 1
   u64 bytesSent = 0;
   u64 bytesReceived = 0;
+  u64 bytesQueued = 0;  // Sent, but not yet known to have arrived
 };
 
 // Both ends of a connection should use the same values, apart from `maxPeers`.
@@ -64,6 +66,15 @@ struct TransportConfig {
 
   // A peer that has more messages than this waiting in one poll is disconnected as `Misbehaving`.
   u32 maxMessagesPerPoll = 256;
+
+  // A peer that has more bytes than this queued is disconnected as `TooSlow`. Otherwise, reliable messages to a peer
+  // that can't keep up would use more and more memory.
+  u32 maxQueuedSize = 1024 * 1024;
+
+  // Seconds without a response before a peer is disconnected as `TimedOut`. It can happen at any point between the two,
+  // depending on the quality of the connection. In-process transports ignore them.
+  time_t minTimeout = 5;
+  time_t maxTimeout = 30;
 };
 
 // Moves messages between this program and its peers. Servers have many peers, and clients have one.
@@ -84,7 +95,7 @@ class Transport {
   virtual std::span<const NetEvent> poll(time_t now) noexcept = 0;
 
   // Queues a message. The payload is copied. Fails if the peer isn't connected, the channel doesn't exist, or the
-  // payload is too large for its delivery type.
+  // payload is too large for its delivery type. Also fails, and disconnects the peer, if it exceeds `maxQueuedSize`.
   virtual Status send(PeerId, u8 channel, Delivery, std::span<const u8> payload) noexcept = 0;
 
   // Sends everything queued now, rather than at the next poll.

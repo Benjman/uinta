@@ -93,6 +93,7 @@ void LoopbackTransport::pollSlot(u16 index) noexcept {
     }
   }
   slot.inbox.clear();
+  slot.inboxSize = 0;
 }
 
 Status LoopbackTransport::send(PeerId peer, u8 channel, Delivery delivery, std::span<const u8> payload) noexcept {
@@ -109,32 +110,49 @@ Status LoopbackTransport::send(PeerId peer, u8 channel, Delivery delivery, std::
         absl::StrFormat("Message is too large: %d bytes (maximum: %d)", payload.size(), maxSize));
   }
 
-  slot->stats.bytesSent += payload.size();
   // Null if the peer has disconnected but this side hasn't polled since. As on a real network, the message is lost.
-  if (slot->remote) {
-    slot->remote->slots_[slot->remoteIndex].inbox.push_back({
-        .type = NetEvent::Type::Message,
-        .channel = channel,
-        .payload = {payload.begin(), payload.end()},
-    });
+  if (!slot->remote) {
+    return OkStatus();
   }
+  auto& remoteSlot = slot->remote->slots_[slot->remoteIndex];
+  if (remoteSlot.inboxSize + payload.size() > config_.maxQueuedSize) {
+    close(slot, DisconnectReason::TooSlow);
+    return ResourceExhaustedError(absl::StrFormat("Peer %d is too slow and was disconnected", peer.index));
+  }
+  slot->stats.bytesSent += payload.size();
+  remoteSlot.inboxSize += payload.size();
+  remoteSlot.inbox.push_back({
+      .type = NetEvent::Type::Message,
+      .channel = channel,
+      .payload = {payload.begin(), payload.end()},
+  });
   return OkStatus();
 }
 
 void LoopbackTransport::disconnect(PeerId peer, DisconnectReason reason) noexcept {
-  auto* slot = find(peer);
-  if (!slot) {
-    return;
+  if (auto* slot = find(peer)) {
+    close(slot, reason);
   }
+}
+
+void LoopbackTransport::close(Slot* slot, DisconnectReason reason) noexcept {
   unlink(slot, reason);
   slot->state = Slot::State::Closing;
   slot->inbox.clear();
+  slot->inboxSize = 0;
   slot->inbox.push_back({.type = NetEvent::Type::Disconnected, .reason = reason, .payload = {}});
 }
 
 PeerStats LoopbackTransport::stats(PeerId peer) const noexcept {
   const auto* slot = find(peer);
-  return slot ? slot->stats : PeerStats{};
+  if (!slot) {
+    return {};
+  }
+  auto stats = slot->stats;
+  if (slot->remote) {
+    stats.bytesQueued = slot->remote->slots_[slot->remoteIndex].inboxSize;
+  }
+  return stats;
 }
 
 LoopbackTransport::Slot* LoopbackTransport::find(PeerId peer) noexcept {

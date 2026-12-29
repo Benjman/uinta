@@ -24,7 +24,7 @@ Another C++ game engine.
 - Debug/Release build configuration
 - Headless mode for running `Engine` as a server, with no window, display, or GPU (`HeadlessPlatform`, `NullOpenGLApi`)
 - Optional fixed timestep with render interpolation (`EngineState::tickInterval`)
-- Networking: `ByteWriter` and `ByteReader` for messages, and a `Transport` interface with an in-process implementation (`LoopbackTransport`)
+- Networking: `ByteWriter` and `ByteReader` for messages, and a `Transport` interface that works over UDP (`EnetTransport`) or within one process (`LoopbackTransport`)
 
 ## Architecture
 
@@ -104,12 +104,21 @@ seen twice if it's read in `tick()`. Read input in `preRender()` and queue it fo
 ## Networking
 
 `uinta::net` moves messages between a server and its clients, and the game decides what they mean. It doesn't depend on
-`platform` or `engine`. So far, both ends must be in the same process:
+`platform` or `engine`.
 
 ```cpp
-auto server = uinta::LoopbackTransport::listen();
-auto client = uinta::LoopbackTransport::connect(server.get());
+// Over UDP. Both return a `StatusOr`.
+auto server = uinta::EnetTransport::listen(port, config);
+auto client = uinta::EnetTransport::connect("127.0.0.1", port, config);
 
+// Within one process, for single-player and tests.
+auto server = uinta::LoopbackTransport::listen(config);
+auto client = uinta::LoopbackTransport::connect(server.get(), config);
+```
+
+After that, they're all used the same way:
+
+```cpp
 for (const auto& event : server->poll(now)) {
   if (event.type != uinta::NetEvent::Type::Message) continue;
   uinta::ByteReader reader(event.payload);
@@ -125,6 +134,11 @@ for (const auto& event : server->poll(now)) {
 - **Peer ids come from `Connected` events.** Every one is followed by exactly one `Disconnected`.
 - **Event payloads only last until the next `poll()`.** Copy anything that you need for longer.
 - **Validate what you read.** `ByteReader` checks the encoding, not the values.
+- **Set `TransportConfig::protocolId`** to a number of your own, so that other programs are turned away.
+- **To shut down, disconnect every peer and `flush()`** before destroying the transport. Otherwise, the other side waits
+  for a timeout.
+- **Don't expose a server to the internet.** Traffic is neither encrypted nor authenticated. Servers only accept
+  connections from the same machine unless `listen()` is given another address, such as `0.0.0.0` for a local network.
 
 ## Building
 

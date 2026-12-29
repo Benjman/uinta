@@ -1,4 +1,5 @@
 list(APPEND NET_TEST_SRCS src/byte_stream_test.cc)
+list(APPEND NET_TEST_SRCS src/enet_transport_test.cc)
 list(APPEND NET_TEST_SRCS src/loopback_transport_test.cc)
 list(APPEND NET_TEST_SRCS src/transport_test.cc)
 
