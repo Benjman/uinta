@@ -1,72 +1,119 @@
 #ifndef SRC_PLATFORM_INCLUDE_UINTA_ARGS_H_
 #define SRC_PLATFORM_INCLUDE_UINTA_ARGS_H_
 
-#include <algorithm>
+#include <concepts>
+#include <initializer_list>
 #include <optional>
 #include <string>
-#include <unordered_map>
+#include <string_view>
+#include <vector>
 
-#include "uinta/status.h"
 #include "uinta/types.h"
 
 namespace uinta {
 
-class ArgsProcessor {
-  friend struct ArgHandler;
+enum class ArgType : u8 { Bool, Int, Float, String };
 
- public:
-  enum Arg : u8 {
-    AppConfigFilePath,
-    Help,
-  };
+template <typename T>
+concept ArgValue =
+    std::same_as<T, bool> || std::same_as<T, i32> || std::same_as<T, f32> || std::same_as<T, std::string>;
 
-  using Store = std::unordered_map<Arg, std::string>;
-
-  static constexpr std::string True = "t";
-  static constexpr std::string False = "f";
-
-  ArgsProcessor(i32, const char**) noexcept;
-
-  std::optional<std::string> getValue(Arg) const noexcept;
-
-  std::optional<bool> getBoolean(Arg) const noexcept;
-
-  std::optional<i32> getInt(Arg) const noexcept;
-
- private:
-  Store store_;
+// Type-erased form of `CliArg<T>`.
+struct ArgSpec {
+  std::string_view name;
+  char shortName;
+  std::string_view help;
+  ArgType type;
 };
 
-struct ArgHandler;
-class ArgsProcessor;
+// Declares a command-line argument, for example:
+//
+//   constexpr uinta::CliArg<bool> Bot{.name = "bot", .help = "Play against a bot"};
+//
+// `name` and `help` aren't copied, so they must outlive the `ArgsProcessor`. String literals are fine.
+template <ArgValue T>
+struct CliArg {
+  std::string_view name;  // Without the leading dashes
+  char shortName = '\0';  // Optional single-dash alias
+  std::string_view help;
 
-struct ArgHandler {
-  explicit ArgHandler(ArgsProcessor* processor) noexcept : processor_(processor) {}
-
-  [[nodiscard]] virtual ArgsProcessor::Arg getArg() const noexcept = 0;
-
-  [[nodiscard]] virtual constexpr std::span<const std::string> getKeys() const noexcept = 0;
-
-  [[nodiscard]] virtual constexpr std::string getPrimaryKey() const noexcept = 0;
-
-  virtual Status handle(const std::string& value) noexcept { return setValue(this, value); }
-
-  [[nodiscard]] bool containsKey(const std::string& key) const noexcept {
-    auto end = getKeys().end();
-    return std::find(getKeys().begin(), end, key) != end;
+  constexpr operator ArgSpec() const noexcept {
+    return {.name = name, .shortName = shortName, .help = help, .type = type()};
   }
 
- protected:
-  ArgsProcessor* processor_;
-
-  static Status setValue(ArgHandler* handler, std::string value) noexcept {
-    auto status = OkStatus();
-    if (handler->processor_->store_.contains(handler->getArg())) {
-      status = AlreadyExistsError(absl::StrFormat("%s already exists", handler->getPrimaryKey()));
+ private:
+  static constexpr ArgType type() noexcept {
+    if constexpr (std::same_as<T, bool>) {
+      return ArgType::Bool;
+    } else if constexpr (std::same_as<T, i32>) {
+      return ArgType::Int;
+    } else if constexpr (std::same_as<T, f32>) {
+      return ArgType::Float;
+    } else {
+      return ArgType::String;
     }
-    handler->processor_->store_.insert_or_assign(handler->getArg(), value);
-    return status;
   }
+};
+
+// Arguments that every Uinta program accepts.
+namespace args {
+
+inline constexpr CliArg<std::string> AppConfigFilePath{
+    .name = "opt",
+    .shortName = 'o',
+    .help = "Path of the app config file",
+};
+inline constexpr CliArg<bool> Help{
+    .name = "help",
+    .shortName = 'h',
+    .help = "Print this message and exit",
+};
+
+}  // namespace args
+
+// Parses `--name=value` and `-n=value`. A `bool` argument may omit its value, which means true.
+//
+// Construction exits the process with a failure code if an argument is unknown, repeated, or has an invalid value. It
+// exits successfully after printing the usage if `--help` is present.
+class ArgsProcessor {
+ public:
+  // `argv[0]` is the program name. `appArgs` are accepted in addition to the ones in `uinta::args`.
+  ArgsProcessor(i32 argc, const char** argv, std::initializer_list<ArgSpec> appArgs = {}) noexcept;
+
+  // Returns `std::nullopt` if the argument wasn't given. `arg` must have been registered at construction.
+  template <ArgValue T>
+  [[nodiscard]] std::optional<T> get(const CliArg<T>& arg) const noexcept {
+    const auto* value = find(arg);
+    T result{};
+    if (value == nullptr || !parse(*value, &result)) {
+      return std::nullopt;
+    }
+    return result;
+  }
+
+ private:
+  struct Entry {
+    ArgSpec spec;
+    std::optional<std::string> value;
+  };
+
+  std::vector<Entry> entries_;
+
+  void add(const ArgSpec&) noexcept;
+
+  // Returns an error message, or an empty string on success.
+  std::string process(std::string_view token) noexcept;
+
+  [[nodiscard]] std::string usage(std::string_view program) const noexcept;
+
+  [[nodiscard]] const std::string* find(const ArgSpec&) const noexcept;
+
+  static bool parse(std::string_view, bool*) noexcept;
+  static bool parse(std::string_view, i32*) noexcept;
+  static bool parse(std::string_view, f32*) noexcept;
+  static bool parse(std::string_view, std::string*) noexcept;
+
+  static bool isValid(ArgType, std::string_view) noexcept;
 };
 
 }  // namespace uinta

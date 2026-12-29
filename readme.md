@@ -9,7 +9,7 @@ Another C++ game engine.
 - `Engine` class with game loop, tick/render stages, and event system
 - `AppConfig` system for YAML-based configuration with typed getters/setters
 - Platform layer with windowing, input polling, and monitor support (GLFW backend)
-- Command-line argument processing (`ArgsProcessor`)
+- Typed command-line arguments that programs can extend with their own (`ArgsProcessor`)
 - File I/O utilities with search path resolution and RAII reader (`File`)
 - OpenGL API abstraction with mock support for testing
 - OpenGL rendering primitives: `Shader`, `Vbo`, `Vao`, and `Uniform` classes
@@ -27,6 +27,21 @@ Another C++ game engine.
 | engine   | Core engine functionality         |
 
 The demo application (`app`) lives in the sibling `uinta-game` project, which consumes this repo as an installed `find_package(uinta)` package rather than building in-tree.
+
+## Command-line arguments
+
+Every program accepts the arguments in `uinta::args`. Declare your own with `uinta::CliArg<T>`, where `T` is `bool`, `i32`,
+`f32`, or `std::string`, and pass them to `ArgsProcessor`:
+
+```cpp
+constexpr uinta::CliArg<bool> Bot{.name = "bot", .help = "Play against a bot"};
+
+uinta::ArgsProcessor args(argc, argv, {Bot});
+const bool hasBot = args.get(Bot).value_or(false);
+```
+
+Values are given as `--name=value`, and a `bool` can be just `--name`. `--help` lists every argument. Unknown, repeated, and
+invalid arguments are errors that exit the program.
 
 ## Building
 
