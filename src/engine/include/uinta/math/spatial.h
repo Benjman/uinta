@@ -12,6 +12,17 @@
 
 namespace uinta {
 
+struct Ray {
+  glm::vec3 origin;
+  glm::vec3 direction;  // Normalized
+};
+
+// The line through everything under the cursor, starting at the near plane. Rays start at different places in an
+// orthographic view, and spread out from the camera in a perspective one. `cursorPos` and `viewportSize` can be in any
+// unit, as long as it's the same one.
+inline Ray getCursorRay(const glm::vec2& cursorPos, const glm::vec2& viewportSize, const glm::mat4& view,
+                        const glm::mat4& proj) noexcept;
+
 inline glm::vec3 getForward(f32 pitch, f32 yaw) noexcept;
 
 inline f32 getPlaneInterceptDist(const glm::vec3& planePos, const glm::vec3& planeNormal, const glm::vec3& rayPos,
@@ -28,11 +39,26 @@ inline glm::vec3 getUp(f32 pitch, f32 yaw) noexcept;
 
 inline glm::vec3 getUp(const glm::vec3& forward, const glm::vec3& right) noexcept;
 
+// Only the direction of `getCursorRay()`.
 inline glm::vec3 getWorldRay(const glm::vec2& cursorPos, const glm::vec2& viewportSize, const glm::mat4& view,
                              const glm::mat4& proj) noexcept;
 
-inline glm::vec3 getWorldPoint(glm::vec2 viewport, glm::vec2 cursor, glm::vec3 origin, glm::mat4 view, glm::mat4 proj,
+// Where the cursor is on a horizontal plane. Infinite if it isn't on the plane, such as when it's above the horizon.
+inline glm::vec3 getWorldPoint(glm::vec2 viewport, glm::vec2 cursor, glm::mat4 view, glm::mat4 proj,
                                glm::vec3 plane = glm::vec3(0)) noexcept;
+
+inline Ray getCursorRay(const glm::vec2& cursorPos, const glm::vec2& viewport, const glm::mat4& view,
+                        const glm::mat4& proj) noexcept {
+  assert((viewport.y != 0 && viewport.x != 0) && "Invalid viewport dimensions.");
+  const glm::vec2 ndc(((2 * cursorPos.x) / viewport.x) - 1, 1 - ((2 * cursorPos.y) / viewport.y));
+  const auto toWorld = glm::inverse(proj * view);
+  const auto unproject = [&](f32 depth) {
+    const auto point = toWorld * glm::vec4(ndc, depth, 1);
+    return glm::vec3(point) / point.w;
+  };
+  const auto near = unproject(-1);
+  return {.origin = near, .direction = glm::normalize(unproject(1) - near)};
+}
 
 inline glm::vec3 getForward(f32 pitch, f32 yaw) noexcept {
   auto pitchRad = glm::radians(pitch);
@@ -73,17 +99,13 @@ inline glm::vec3 getUp(const glm::vec3& forward, const glm::vec3& right) noexcep
 
 inline glm::vec3 getWorldRay(const glm::vec2& cursorPos, const glm::vec2& viewport, const glm::mat4& view,
                              const glm::mat4& proj) noexcept {
-  assert((viewport.y != 0 && viewport.x != 0) && "Invalid viewport dimensions.");
-  glm::vec3 ndc(((2 * cursorPos.x) / viewport.x) - 1, 1 - ((2 * cursorPos.y) / viewport.y), 1);
-  glm::vec4 clip(ndc.x, ndc.y, -1, 1);
-  glm::vec4 eye(glm::vec2(glm::inverse(proj) * clip), -1, 0);
-  return glm::normalize(glm::inverse(view) * eye);
+  return getCursorRay(cursorPos, viewport, view, proj).direction;
 }
 
-inline glm::vec3 getWorldPoint(glm::vec2 viewport, glm::vec2 cursor, glm::vec3 origin, glm::mat4 view, glm::mat4 proj,
+inline glm::vec3 getWorldPoint(glm::vec2 viewport, glm::vec2 cursor, glm::mat4 view, glm::mat4 proj,
                                glm::vec3 plane) noexcept {
-  auto worldRay = getWorldRay(cursor, viewport, view, proj);
-  return getPlaneInterceptPoint(plane, WorldUp, origin, worldRay);
+  const auto ray = getCursorRay(cursor, viewport, view, proj);
+  return getPlaneInterceptPoint(plane, WorldUp, ray.origin, ray.direction);
 }
 
 }  // namespace uinta

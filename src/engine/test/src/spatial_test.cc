@@ -211,13 +211,67 @@ TEST(SpatialTest, GetWorldPointOnGroundPlane) {
   glm::mat4 proj = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
   glm::vec3 plane(0, 0, 0);  // Ground plane at y=0
 
-  auto point = getWorldPoint(viewport, cursor, origin, view, proj, plane);
+  auto point = getWorldPoint(viewport, cursor, view, proj, plane);
 
   // The point should be on the ground plane
   // Due to perspective, exact values depend on camera setup
   EXPECT_FALSE(std::isinf(point.x));
   EXPECT_FALSE(std::isinf(point.y));
   EXPECT_FALSE(std::isinf(point.z));
+}
+
+// Where a point in the world is drawn, in the same units as the viewport.
+glm::vec2 toScreen(glm::vec3 point, glm::vec2 viewport, const glm::mat4& view, const glm::mat4& proj) {
+  const auto clip = proj * view * glm::vec4(point, 1);
+  return {(clip.x / clip.w + 1) / 2 * viewport.x, (1 - clip.y / clip.w) / 2 * viewport.y};
+}
+
+// Expects points on the ground, all over the screen, to be found again from where they are drawn.
+void expectRoundTrips(const glm::mat4& view, const glm::mat4& proj, glm::vec3 center) {
+  constexpr glm::vec2 Viewport(1600, 900);
+  for (f32 x = -4; x <= 4; x += 2) {
+    for (f32 z = -4; z <= 4; z += 2) {
+      const auto expected = center + glm::vec3(x, 0, z);
+      const auto cursor = toScreen(expected, Viewport, view, proj);
+      const auto point = getWorldPoint(Viewport, cursor, view, proj);
+      EXPECT_NEAR(point.x, expected.x, 0.01f) << x << ", " << z;
+      EXPECT_NEAR(point.y, 0, 0.01f) << x << ", " << z;
+      EXPECT_NEAR(point.z, expected.z, 0.01f) << x << ", " << z;
+    }
+  }
+}
+
+TEST(SpatialTest, GetWorldPointRoundTripPerspective) {
+  constexpr glm::vec3 Center(32, 0, 32);
+  const auto view = glm::lookAt(Center + glm::vec3(-6, 8, 6), Center, glm::vec3(0, 1, 0));
+  expectRoundTrips(view, glm::perspective(glm::radians(60.0f), 16.0f / 9, 0.1f, 100.0f), Center);
+}
+
+TEST(SpatialTest, GetWorldPointRoundTripOrthographic) {
+  constexpr glm::vec3 Center(32, 0, 32);
+  const auto view = glm::lookAt(Center + glm::vec3(-20, 20, 20), Center, glm::vec3(0, 1, 0));
+  expectRoundTrips(view, glm::ortho(-10.7f, 10.7f, -6.0f, 6.0f, 0.1f, 100.0f), Center);
+}
+
+TEST(SpatialTest, GetCursorRayStartsAtTheNearPlane) {
+  constexpr glm::vec2 Viewport(800, 600);
+  const glm::mat4 view = glm::lookAt(glm::vec3(0, 0, 5), glm::vec3(0), glm::vec3(0, 1, 0));
+
+  // Parallel rays that start side by side
+  const auto ortho = glm::ortho(-4.0f, 4.0f, -3.0f, 3.0f, 1.0f, 10.0f);
+  const auto left = getCursorRay({0, 300}, Viewport, view, ortho);
+  const auto right = getCursorRay({800, 300}, Viewport, view, ortho);
+  EXPECT_NEAR(glm::distance(left.origin, glm::vec3(-4, 0, 4)), 0, 1e-4);
+  EXPECT_NEAR(glm::distance(right.origin, glm::vec3(4, 0, 4)), 0, 1e-4);
+  EXPECT_NEAR(glm::distance(left.direction, glm::vec3(0, 0, -1)), 0, 1e-4);
+  EXPECT_NEAR(glm::distance(right.direction, glm::vec3(0, 0, -1)), 0, 1e-4);
+
+  // Rays that meet at the camera
+  const auto perspective = glm::perspective(glm::radians(45.0f), 800.0f / 600, 1.0f, 10.0f);
+  const auto corner = getCursorRay({0, 0}, Viewport, view, perspective);
+  EXPECT_NEAR(corner.origin.z, 4, 1e-4);
+  const auto camera = corner.origin - corner.direction * glm::distance(corner.origin, glm::vec3(0, 0, 5));
+  EXPECT_NEAR(glm::distance(camera, glm::vec3(0, 0, 5)), 0, 1e-3);
 }
 
 }  // namespace

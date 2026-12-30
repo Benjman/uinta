@@ -51,9 +51,8 @@ class CursorManager final {
 
   void updateWorldPoint() noexcept {
     glm::vec2 viewport(window_->width(), window_->height());
-    auto position = camera_->position();
     auto view = camera_->viewMatrix();
-    worldPoint_ = getWorldPoint(viewport, cursorPos_, position, view, projection_);
+    worldPoint_ = getWorldPoint(viewport, cursorPos_, view, projection_);
   }
 };
 
